@@ -284,6 +284,7 @@ namespace FreelancerStudent.Web.Controllers
                 GPA = fl.GPA,
                 SoSaoDanhGia = fl.diemDanhGiaTrungBinh,
                 SoLuotDanhGia = fl.soLuotDanhGia,
+                DiemUyTin = fl.diemUyTin,
                 GioiThieu = fl.gioithieu,
                 TrangthaiNhanViec = fl.trangthaiNhanViec,
                 ChiPhiTu = fl.chiPhiTu,

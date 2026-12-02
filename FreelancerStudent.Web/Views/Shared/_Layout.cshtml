@@ -1116,6 +1116,12 @@
                                         </details>
                                     </li>
                                     <li><a class="dropdown-item" href="/NhaTuyenDung/Profile">Hồ sơ công ty</a></li>
+                                    <li><a class="dropdown-item" href="/JobPost/QuanLyTinTuyenDung">Quản lý tin tuyển dụng</a></li>
+                                    <li><a class="dropdown-item" href="/NhaTuyenDung/QuanLyYeuCauThue">Yêu cầu thuê ứng viên</a></li>
+                                    <li><a class="dropdown-item" href="/NhaTuyenDung/FreelancerYeuThich">Freelancer yêu thích</a></li>
+                                    <li><a class="dropdown-item" href="/HopDong">Quản lý hợp đồng</a></li>
+                                    <li><a class="dropdown-item" href="/BaoCaoViPham">Báo cáo vi phạm</a></li>
+                                    <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành & Đánh giá</a></li>
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
@@ -1129,6 +1135,23 @@
                     </div>
                 </header>
 
+                <!-- SUBNAVBAR CHO NHÀ TUYỂN DỤNG -->
+                <nav class="portal-subnav">
+                    <div class="container-fluid px-lg-5">
+                        <div class="d-flex align-items-center gap-2 overflow-auto text-nowrap py-1">
+                            <a href="/JobPost/QuanLyTinTuyenDung" class="subnav-link">Quản lý tin tuyển dụng</a>
+                            <a href="/NhaTuyenDung/QuanLyYeuCauThue" class="subnav-link">Yêu cầu thuê ứng viên</a>
+                            <a href="/NhaTuyenDung/FreelancerYeuThich" class="subnav-link">Freelancer yêu thích</a>
+                            <a href="/NhaTuyenDung/DanhSachUngVien" class="subnav-link">Danh sách ứng viên</a>
+                            <a href="/Wallet" class="subnav-link">Ví điện tử</a>
+                            <a href="/JobPost/Create" class="subnav-link text-success fw-bold">Đăng tin mới</a>
+                            <a href="/HopDong" class="subnav-link">Hợp đồng & Ký quỹ</a>
+                            <a href="/BaoCaoViPham" class="subnav-link">Báo cáo vi phạm</a>
+                            <a href="/DanhGia/CongViecDaHoanThanh" class="subnav-link">Việc đã hoàn thành & Đánh giá</a>
+                            <a href="/NhaTuyenDung/Profile" class="subnav-link">Hồ sơ công ty</a>
+                        </div>
+                    </div>
+                </nav>
             }
     else if (role == "FreelancerStudent")
             {
@@ -1265,6 +1288,19 @@
                                             </details>
                                         </li>
                                         <li><a class="dropdown-item" href="/Wallet">Ví tài chính &amp; Nạp tiền</a></li>
+                                        <li><a class="dropdown-item" href="/Wallet">Ví tài chính & Nạp tiền</a></li>
+                                        <li><a class="dropdown-item" href="/Account/MinhChung">Minh chứng sinh viên</a></li>
+                                        @if (maUserDangNhap.HasValue)
+                                        {
+                                            <li><a class="dropdown-item" asp-controller="FreelancerStudent" asp-action="Profile"
+                                                   asp-route-maUser="@maUserDangNhap.Value">Hồ sơ năng lực sinh viên</a></li>
+                                        }
+                                        <li><a class="dropdown-item" asp-controller="FreelancerStudent" asp-action="Portfolio">Portfolio cá nhân</a></li>
+                                        <li><a class="dropdown-item" href="/FreelancerStudent/YeuCauThue">Lời mời nhận việc</a></li>
+                                        <li><a class="dropdown-item" href="/JobPost/ViecDaLuu">Công việc đã lưu</a></li>
+                                        <li><a class="dropdown-item" href="/HopDong">Hợp đồng của tôi</a></li>
+                                        <li><a class="dropdown-item" href="/BaoCaoViPham">Điểm uy tín & báo cáo vi phạm</a></li>
+                                        <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành & Đánh giá</a></li>
                                         <li>
                                             <hr class="dropdown-divider">
                                         </li>
@@ -1277,6 +1313,25 @@
                     </div>
                 </header>
 
+                <!-- SUBNAVBAR CHO FREELANCER STUDENT -->
+                <nav class="portal-subnav">
+                    <div class="container-fluid px-lg-5">
+                        <div class="d-flex align-items-center gap-2 overflow-auto text-nowrap py-1">
+                            <a href="/FreelancerStudent/QuanLyTimViec" class="subnav-link">Quản lý tìm việc</a>
+                            
+                            <a href="/JobPost/ViecDaLuu" class="subnav-link">Việc đã lưu</a>
+                           
+                            <a href="/FreelancerStudent/DanhSachNopTuyen" class="subnav-link">Danh sách nộp tuyển</a>
+                         
+                          
+                            <a href="/Account/MinhChung" class="subnav-link text-success fw-bold">Minh chứng sinh viên</a>
+                        
+                            <a href="/DanhGia/CongViecDaHoanThanh" class="subnav-link">Việc đã hoàn thành & Đánh giá</a>
+                            <a href="/BaoCaoViPham" class="subnav-link">Điểm uy tín & báo cáo</a>
+                            <a href="/FreelancerStudent/HoSo" class="subnav-link">Cài đặt hồ sơ</a>
+                        </div>
+                    </div>
+                </nav>
                         }
     else if (role == "Admin" || (Context.Request.Path.Value != null && Context.Request.Path.Value.StartsWith("/Admin",
     StringComparison.OrdinalIgnoreCase)))
@@ -1312,6 +1367,9 @@
                                                 <a href="/Admin/QuanLyHopDong" class="portal-nav-link @(adminReqPath.StartsWith("/Admin/QuanLyHopDong", StringComparison.OrdinalIgnoreCase) || adminReqPath.StartsWith("/Admin/ChiTietHopDong", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
                                                     <span>Hợp đồng</span>
                                                 </a>
+                                                <a href="/BaoCaoViPham" class="portal-nav-link @(adminReqPath.StartsWith("/BaoCaoViPham", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
+                                                    <span>Báo cáo vi phạm</span>
+                                                </a>
                                                 <a href="/Admin/CauHinhHeThong" class="portal-nav-link @(adminReqPath.StartsWith("/Admin/CauHinhHeThong", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
                                                     <span>Cấu hình phí</span>
                                                 </a>
@@ -1344,6 +1402,7 @@
                                                     <li><a class="dropdown-item" href="/Admin/DuyetRutTien">Duyệt rút tiền</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/DieuChinhSoDu">Điều chỉnh số dư ví</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/QuanLyHopDong">Quản lý hợp đồng</a></li>
+                                                    <li><a class="dropdown-item" href="/BaoCaoViPham">Báo cáo vi phạm & khiếu nại</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/CauHinhHeThong">Cấu hình phí hệ thống</a></li>
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li><a class="dropdown-item" href="/JobPost/QuanLyTinTuyenDung">Giao diện Tuyển dụng</a></li>

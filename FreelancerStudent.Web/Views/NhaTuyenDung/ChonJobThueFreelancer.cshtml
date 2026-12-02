@@ -18,6 +18,7 @@
     var gpa = fl?.GPA ?? Model.GPA;
     var soSao = fl?.diemDanhGiaTrungBinh ?? Model.SoSaoDanhGia ?? 0;
     var soLuotDanhGia = fl?.soLuotDanhGia ?? Model.SoLuotDanhGia;
+    var diemUyTin = fl?.diemUyTin ?? Model.DiemUyTin;
     var bio = !string.IsNullOrWhiteSpace(fl?.gioithieu) ? fl.gioithieu : (!string.IsNullOrWhiteSpace(Model.GioiThieu) ? Model.GioiThieu : "Sinh viên nhiệt tình, chủ động học hỏi và cam kết hoàn thành dự án đúng tiến độ bàn giao.");
     var isNhanViec = fl?.trangthaiNhanViec ?? Model.TrangthaiNhanViec;
     var chiPhiTu = fl?.chiPhiTu ?? Model.ChiPhiTu;
@@ -105,10 +106,15 @@
                         </div>
 
                         <div>
-                            <span class="text-muted" style="font-size: 0.72rem;">Điểm học tập:</span>
+                            <span class="text-muted" style="font-size: 0.72rem;">GPA:</span>
                             <span class="metric-compact-val">
                                 @(gpa > 0 ? $"GPA {gpa:0.00}/4.0" : "Đang cập nhật")
                             </span>
+                        </div>
+
+                        <div>
+                            <span class="text-muted" style="font-size: 0.72rem;">Điểm uy tín:</span>
+                            <span class="metric-compact-val">@diemUyTin.ToString("0.##")</span>
                         </div>
                     </div>
 
@@ -397,7 +403,7 @@
         padding: 10px 12px;
         margin-bottom: 12px;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
         font-size: 0.8rem;
     }
