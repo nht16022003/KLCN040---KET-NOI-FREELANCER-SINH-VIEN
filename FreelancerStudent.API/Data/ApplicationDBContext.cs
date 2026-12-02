@@ -30,18 +30,15 @@ namespace FreelancerStudent.API.Data
 
         public DbSet<FreelancerStudent_KyNang> FreelancerStudent_KyNangs { get; set; }
 
-<<<<<<< HEAD
         public DbSet<BaiDangTimViecFreelancerStudent> BaiDangTimViecFreelancerStudents { get; set; }
 
         public DbSet<PhongChat> PhongChats { get; set; }
         public DbSet<TinNhanChat> TinNhanChats { get; set; }
 
         public DbSet<GiaoDichNapTien> GiaoDichNapTiens { get; set; }
-=======
         public DbSet<Portfolio> Portfolios { get; set; }
 
         public DbSet<DuAnTrongPortfolio> DuAnTrongPortfolios { get; set; }
->>>>>>> 461ecfc3a270be4a4d6c239efb1e62de57019d5b
 
 
 
