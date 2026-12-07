@@ -24,6 +24,38 @@
     var usr = Model.User ?? new FreelancerStudent.Web.ViewModels.ProfileUserViewModel();
     var dsJobs = Model.DanhSachTinTuyenDung ?? new List<FreelancerStudent.Web.ViewModels.ProfileJobPostViewModel>();
     var thongKe = Model.ThongKeDanhGia;
+
+    string FormatTrangThaiJob(string? status)
+    {
+        if (string.IsNullOrWhiteSpace(status)) return "Đã đóng";
+        return status.Trim() switch
+        {
+            "DangTuyen" or "Opening" => "Đang mở tuyển",
+            "DaTuyenDu" => "Đã tuyển đủ",
+            "DaHoanThanh" => "Đã hoàn thành",
+            "DaDong" or "Closed" => "Đã đóng",
+            "TamDung" => "Tạm dừng",
+            "DaHuy" => "Đã hủy",
+            "ChoDuyet" => "Chờ duyệt",
+            "DaAn" or "An" => "Đã ẩn",
+            _ => status
+        };
+    }
+
+    string FormatTrangThaiNtd(string? status)
+    {
+        if (string.IsNullOrWhiteSpace(status)) return "Đang hoạt động";
+        return status.Trim() switch
+        {
+            "HoatDong" or "DangHoatDong" or "Active" => "Đang hoạt động",
+            "DaXacMinh" => "Đã xác minh",
+            "ChoDuyet" or "ChoXacMinh" => "Chờ xác minh",
+            "TamKhoa" => "Tạm khóa",
+            "BiKhoa" or "Khoa" => "Bị khóa",
+            "NgungHoatDong" => "Ngừng hoạt động",
+            _ => status
+        };
+    }
 }
 
 <style>
@@ -614,7 +646,7 @@
 
                         <div class="info-table-row">
                             <span class="info-label">Trạng thái</span>
-                            <span class="info-value text-success">@ntd.Trangthai</span>
+                            <span class="info-value text-success">@FormatTrangThaiNtd(ntd.Trangthai)</span>
                         </div>
                     </div>
 
@@ -853,7 +885,7 @@
 
                                 <div class="d-flex flex-column align-items-md-end gap-2 flex-shrink-0 mt-2 mt-md-0">
                                     <span class="badge-status @(isOpening ? "badge-active" : "badge-inactive")">
-                                        @(isOpening ? "Đang mở tuyển" : (!string.IsNullOrWhiteSpace(job.Status) ? job.Status : "Đã đóng"))
+                                        @FormatTrangThaiJob(job.Status)
                                     </span>
                                     
                                     <a href="/JobPost/Detail?maJob=@job.MaJob" class="btn-action-outline py-1 px-3" style="font-size: 0.82rem;">
@@ -999,54 +1031,54 @@
                             <!-- Tên công ty / doanh nghiệp -->
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold text-dark">
-                                    Tên doanh nghiệp / Đơn vị tuyển dụng <span class="text-danger">*</span>
+                                    Tên doanh nghiệp  <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" class="form-control rounded-0" name="Tencongty" value="@ntd.Tencongty" maxlength="100" required placeholder="VD: Công ty TNHH Giải Pháp Công Nghệ ABC" />
-                                <div class="form-text">Tên hiển thị chính thức của đơn vị bạn trên toàn hệ thống.</div>
+                               
                             </div>
 
                             <!-- Người đại diện -->
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold text-dark">
-                                    Họ tên người đại diện / Phụ trách tuyển dụng <span class="text-danger">*</span>
+                                    Họ tên người đại diện <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" class="form-control rounded-0" name="HotenNguoiDaiDien" value="@usr.HotenUser" maxlength="100" required placeholder="VD: Nguyễn Văn A" />
-                                <div class="form-text">Tên người trực tiếp trao đổi và quản lý hợp đồng.</div>
+                               
                             </div>
 
                             <!-- Email liên hệ (Read-only tài khoản) -->
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold text-dark">Email đăng nhập tài khoản</label>
                                 <input type="email" class="form-control rounded-0 bg-light" value="@usr.Email" readonly disabled />
-                                <div class="form-text text-muted">Email đăng nhập cố định để nhận thông báo và bảo mật.</div>
+                               
                             </div>
 
                             <!-- Số điện thoại liên hệ -->
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold text-dark">Số điện thoại liên hệ</label>
                                 <input type="tel" class="form-control rounded-0" name="SdtLienHe" value="@usr.Sodienthoai" maxlength="15" placeholder="VD: 0912345678" />
-                                <div class="form-text">Dùng để liên hệ nhanh khi cần trao đổi công việc.</div>
+                               
                             </div>
 
                             <!-- Lĩnh vực hoạt động -->
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold text-dark">Lĩnh vực hoạt động chính</label>
                                 <input type="text" class="form-control rounded-0" name="Linhvuc" value="@ntd.Linhvuc" maxlength="100" placeholder="VD: Công nghệ phần mềm, Thương mại điện tử, Marketing..." />
-                                <div class="form-text">Giúp sinh viên hiểu rõ ngành nghề và dự án của bạn.</div>
+                               
                             </div>
 
                             <!-- Địa chỉ trụ sở -->
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold text-dark">Địa chỉ trụ sở / Khu vực</label>
                                 <input type="text" class="form-control rounded-0" name="Diachi" value="@ntd.Diachi" maxlength="200" placeholder="VD: Quận 1, TP. Hồ Chí Minh" />
-                                <div class="form-text">Tỉnh/Thành phố hoặc địa chỉ văn phòng làm việc.</div>
+                                
                             </div>
 
                             <!-- Website / Link liên kết -->
                             <div class="col-12">
                                 <label class="form-label fw-semibold text-dark">Website doanh nghiệp / Fanpage (Nếu có)</label>
                                 <input type="url" class="form-control rounded-0" name="Link" value="@ntd.Link" maxlength="500" placeholder="https://congty.com hoặc https://facebook.com/..." />
-                                <div class="form-text">Link trang web để Freelancer tham khảo thêm thông tin doanh nghiệp.</div>
+                               
                             </div>
                         </div>
                     </div>

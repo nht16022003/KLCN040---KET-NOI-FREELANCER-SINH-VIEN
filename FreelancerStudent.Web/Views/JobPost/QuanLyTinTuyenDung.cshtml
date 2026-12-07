@@ -191,15 +191,57 @@
             </div>
         </div>
 
-        <!-- Thanh tìm kiếm & lọc trạng thái -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-            <div style="max-width: 360px; width: 100%;">
-                <input type="text" id="filterSearch" class="form-control" placeholder="Tìm theo tiêu đề, kỹ năng, mã tin..." />
+        <!-- Thanh tìm kiếm & lọc nâng cao -->
+        <div class="bg-white border p-3 mb-3 shadow-sm" style="border-radius: 10px !important;">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="tab-filter-btn active" data-filter="all">Tất cả (@tongTin)</button>
+                    <button type="button" class="tab-filter-btn" data-filter="DangTuyen">Đang tuyển (@dangTuyen)</button>
+                    <button type="button" class="tab-filter-btn" data-filter="DaDong">Đã đóng (@daDong)</button>
+                </div>
+                <div class="small text-muted">
+                    Hiển thị <strong id="visibleJobCount">@tongTin</strong> / @tongTin tin đăng
+                </div>
             </div>
-            <div class="d-flex gap-2">
-                <button type="button" class="tab-filter-btn active" data-filter="all">Tất cả (@tongTin)</button>
-                <button type="button" class="tab-filter-btn" data-filter="DangTuyen">Đang tuyển (@dangTuyen)</button>
-                <button type="button" class="tab-filter-btn" data-filter="DaDong">Đã đóng (@daDong)</button>
+
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm</label>
+                    <input type="text" id="filterSearch" class="form-control form-control-sm" placeholder="Tiêu đề, kỹ năng, mô tả, mã tin..." />
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Mức thù lao</label>
+                    <select id="filterSalary" class="form-select form-select-sm">
+                        <option value="">Mọi mức</option>
+                        <option value="duoi-1tr">Dưới 1 triệu</option>
+                        <option value="1tr-3tr">1 - 3 triệu</option>
+                        <option value="3tr-10tr">3 - 10 triệu</option>
+                        <option value="tren-10tr">Trên 10 triệu</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Ứng viên</label>
+                    <select id="filterApplicants" class="form-select form-select-sm">
+                        <option value="">Tất cả</option>
+                        <option value="co-ung-vien">Đã có ứng viên</option>
+                        <option value="chua-co">Chưa có ứng viên</option>
+                    </select>
+                </div>
+                <div class="col-8 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Sắp xếp</label>
+                    <select id="filterSort" class="form-select form-select-sm">
+                        <option value="moi-nhat">Mới đăng nhất</option>
+                        <option value="cu-nhat">Cũ nhất</option>
+                        <option value="nhieu-ung-vien">Nhiều ứng viên nhất</option>
+                        <option value="luong-cao">Thù lao cao → thấp</option>
+                        <option value="luong-thap">Thù lao thấp → cao</option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-2">
+                    <button type="button" id="btnResetFilter" class="btn btn-sm btn-outline-secondary w-100">
+                        Xóa lọc
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -213,7 +255,10 @@
                     var statusCategory = isDangTuyen ? "DangTuyen" : "DaDong";
 
                     <div class="job-item-card" data-status="@statusCategory"
-                         data-search="@((job.tieude + " " + job.maJob + " " + (job.kynangyeucau ?? "")).ToLower())">
+                         data-search="@((job.tieude + " " + job.maJob + " " + (job.kynangyeucau ?? "") + " " + (job.mota ?? "")).ToLower())"
+                         data-salary="@((job.thulao ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                         data-applicants="@job.soLuongUngTuyen"
+                         data-date="@job.thoigiandangtuyen.Ticks">
                         <div class="row align-items-center g-3">
                             
                             <!-- Thông tin bên trái -->
@@ -331,29 +376,70 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const searchInput = document.getElementById("filterSearch");
+        const salarySelect = document.getElementById("filterSalary");
+        const applicantsSelect = document.getElementById("filterApplicants");
+        const sortSelect = document.getElementById("filterSort");
+        const btnReset = document.getElementById("btnResetFilter");
         const filterBtns = document.querySelectorAll(".tab-filter-btn");
-        const jobCards = document.querySelectorAll(".job-item-card");
+        const jobCardList = document.getElementById("jobCardList");
         const noResultBox = document.getElementById("noResultBox");
+        const visibleCountEl = document.getElementById("visibleJobCount");
 
         let currentFilter = "all";
-        let currentKeyword = "";
 
         function applyFilter() {
+            if (!jobCardList) return;
+            const currentKeyword = (searchInput?.value || "").toLowerCase().trim();
+            const salaryFilter = salarySelect?.value || "";
+            const applicantsFilter = applicantsSelect?.value || "";
+            const sortFilter = sortSelect?.value || "moi-nhat";
+
+            const jobCards = Array.from(jobCardList.querySelectorAll(".job-item-card"));
+            jobCards.sort((a, b) => {
+                const dateA = Number(a.getAttribute("data-date") || 0);
+                const dateB = Number(b.getAttribute("data-date") || 0);
+                const salA = Number(a.getAttribute("data-salary") || 0);
+                const salB = Number(b.getAttribute("data-salary") || 0);
+                const appA = Number(a.getAttribute("data-applicants") || 0);
+                const appB = Number(b.getAttribute("data-applicants") || 0);
+
+                if (sortFilter === "cu-nhat") return dateA - dateB;
+                if (sortFilter === "nhieu-ung-vien") return appB - appA;
+                if (sortFilter === "luong-cao") return salB - salA;
+                if (sortFilter === "luong-thap") return salA - salB;
+                return dateB - dateA;
+            });
+
             let matchedCount = 0;
             jobCards.forEach(card => {
+                jobCardList.appendChild(card);
                 const status = card.getAttribute("data-status");
                 const searchData = card.getAttribute("data-search") || "";
+                const salary = Number(card.getAttribute("data-salary") || 0);
+                const applicants = Number(card.getAttribute("data-applicants") || 0);
 
                 const matchStatus = (currentFilter === "all") || (status === currentFilter);
                 const matchSearch = (currentKeyword === "") || searchData.includes(currentKeyword);
 
-                if (matchStatus && matchSearch) {
+                let matchSalary = true;
+                if (salaryFilter === "duoi-1tr") matchSalary = salary < 1000000;
+                else if (salaryFilter === "1tr-3tr") matchSalary = salary >= 1000000 && salary <= 3000000;
+                else if (salaryFilter === "3tr-10tr") matchSalary = salary > 3000000 && salary <= 10000000;
+                else if (salaryFilter === "tren-10tr") matchSalary = salary > 10000000;
+
+                let matchApplicants = true;
+                if (applicantsFilter === "co-ung-vien") matchApplicants = applicants > 0;
+                else if (applicantsFilter === "chua-co") matchApplicants = applicants === 0;
+
+                if (matchStatus && matchSearch && matchSalary && matchApplicants) {
                     card.style.display = "";
                     matchedCount++;
                 } else {
                     card.style.display = "none";
                 }
             });
+
+            if (visibleCountEl) visibleCountEl.textContent = matchedCount;
 
             if (noResultBox) {
                 if (matchedCount === 0 && jobCards.length > 0) {
@@ -364,20 +450,28 @@
             }
         }
 
-        if (searchInput) {
-            searchInput.addEventListener("input", function (e) {
-                currentKeyword = e.target.value.toLowerCase().trim();
-                applyFilter();
-            });
-        }
+        searchInput?.addEventListener("input", applyFilter);
+        salarySelect?.addEventListener("change", applyFilter);
+        applicantsSelect?.addEventListener("change", applyFilter);
+        sortSelect?.addEventListener("change", applyFilter);
 
         filterBtns.forEach(btn => {
             btn.addEventListener("click", function () {
                 filterBtns.forEach(b => b.classList.remove("active"));
                 this.classList.add("active");
-                currentFilter = this.getAttribute("data-filter");
+                currentFilter = this.getAttribute("data-filter") || "all";
                 applyFilter();
             });
+        });
+
+        btnReset?.addEventListener("click", function () {
+            if (searchInput) searchInput.value = "";
+            if (salarySelect) salarySelect.value = "";
+            if (applicantsSelect) applicantsSelect.value = "";
+            if (sortSelect) sortSelect.value = "moi-nhat";
+            currentFilter = "all";
+            filterBtns.forEach(b => b.classList.toggle("active", b.getAttribute("data-filter") === "all"));
+            applyFilter();
         });
     });
 </script>

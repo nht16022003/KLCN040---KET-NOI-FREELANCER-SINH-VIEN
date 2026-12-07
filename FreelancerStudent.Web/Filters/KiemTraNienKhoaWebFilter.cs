@@ -25,6 +25,8 @@ namespace FreelancerStudent.Web.Filters
                 if (actionName.Equals("DangNhap", StringComparison.OrdinalIgnoreCase) ||
                     actionName.Equals("DangKy", StringComparison.OrdinalIgnoreCase) ||
                     actionName.Equals("DangXuat", StringComparison.OrdinalIgnoreCase) ||
+                    actionName.Equals("QuenMatKhau", StringComparison.OrdinalIgnoreCase) ||
+                    actionName.Equals("DatLaiMatKhau", StringComparison.OrdinalIgnoreCase) ||
                     actionName.Equals("MinhChung", StringComparison.OrdinalIgnoreCase) ||
                     actionName.Equals("QuetTheSinhVien", StringComparison.OrdinalIgnoreCase) ||
                     actionName.Equals("XacNhanMinhChung", StringComparison.OrdinalIgnoreCase) ||

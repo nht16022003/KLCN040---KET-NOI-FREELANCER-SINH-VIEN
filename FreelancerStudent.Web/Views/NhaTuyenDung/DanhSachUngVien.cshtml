@@ -76,13 +76,68 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
        
         <span class="badge bg-light text-success border border-success-subtle px-3 py-2">
-            Tổng cộng: @(Model?.Count ?? 0) đơn ứng tuyển
+            Hiển thị: <span id="countUngVien">@(Model?.Count ?? 0)</span> / @(Model?.Count ?? 0) đơn ứng tuyển
         </span>
     </div>
 
     @if (Model != null && Model.Count > 0)
     {
-        <div class="d-flex flex-column gap-3">
+        var danhSachJobLoc = Model
+            .Where(x => !string.IsNullOrWhiteSpace(x.maJob))
+            .GroupBy(x => x.maJob)
+            .Select(g => new { MaJob = g.Key, TieuDe = g.First().tieude ?? g.Key })
+            .ToList();
+
+        <!-- BỘ LỌC ỨNG VIÊN -->
+        <div class="card candidate-card p-3 mb-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm ứng viên</label>
+                    <input type="text" id="filterKeywordUngVien" class="form-control form-control-sm"
+                           placeholder="Tên SV, trường, chuyên ngành, job..." />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">Bài đăng công việc</label>
+                    <select id="filterJobUngVien" class="form-select form-select-sm">
+                        <option value="">Tất cả công việc</option>
+                        @foreach (var j in danhSachJobLoc)
+                        {
+                            <option value="@j.MaJob">@j.TieuDe</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Trạng thái duyệt</label>
+                    <select id="filterStatusUngVien" class="form-select form-select-sm">
+                        <option value="">Tất cả</option>
+                        <option value="ChoDuyet">Chờ duyệt</option>
+                        <option value="ChapNhan">Đã chấp nhận</option>
+                        <option value="TuChoi">Đã từ chối</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Sắp xếp</label>
+                    <select id="filterSortUngVien" class="form-select form-select-sm">
+                        <option value="moi-nhat">Mới nộp nhất</option>
+                        <option value="cu-nhat">Cũ nhất</option>
+                        <option value="uy-tin-cao">Điểm uy tín cao nhất</option>
+                        <option value="luong-thap">Đề xuất thấp → cao</option>
+                        <option value="luong-cao">Đề xuất cao → thấp</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2">
+                    <button type="button" id="btnResetUngVien" class="btn btn-sm btn-outline-secondary w-100">
+                        Xóa lọc
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="emptyFilterUngVien" class="empty-state-card text-center py-4 mb-3 d-none">
+            <div class="text-muted small">Không có ứng viên nào khớp với bộ lọc hiện tại.</div>
+        </div>
+
+        <div class="d-flex flex-column gap-3" id="listUngVien">
             @foreach (var item in Model)
             {
                 var rawAvt = item.avatar;
@@ -90,7 +145,13 @@
                     ? (rawAvt.StartsWith("http", StringComparison.OrdinalIgnoreCase) || rawAvt.StartsWith("/") ? rawAvt : "/" + rawAvt)
                     : $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(item.tenUser ?? "Student")}&background=E8F5E9&color=2E7D32";
 
-                <div class="card candidate-card p-3">
+                <div class="card candidate-card p-3 ung-vien-item"
+                     data-search="@($"{item.tenUser} {item.tenTruong} {item.tenChuyenNganh} {item.tieude}".ToLowerInvariant())"
+                     data-job="@item.maJob"
+                     data-status="@item.trangThaiUngTuyen"
+                     data-reputation="@item.diemUyTin.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                     data-salary="@((item.thulaoDeXuat ?? item.thulao ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                     data-date="@item.ngayUngTuyen.Ticks">
                     <div class="row align-items-center g-3">
                         
                         <!-- Cột 1: Thông tin sinh viên ứng tuyển (Tỷ lệ 5/12) -->
@@ -107,6 +168,9 @@
                                         @(item.tenUser ?? "Sinh viên ẩn danh")
                                     </a>
                                     <span class="text-muted small">(Năm thứ @item.namThu)</span>
+                                    <span class="badge @(item.diemUyTin >= 5 ? "bg-success-subtle text-success border-success-subtle" : (item.diemUyTin >= 3 ? "bg-warning-subtle text-dark border-warning-subtle" : "bg-danger-subtle text-danger border-danger-subtle")) border ms-1">
+                                        Uy tín: @item.diemUyTin.ToString("0.##")
+                                    </span>
                                 </div>
                                 
                                 <p class="mb-1 text-muted small text-truncate">
@@ -309,3 +373,71 @@
         </div>
     }
 </div>
+
+<script>
+    (function () {
+        const kwInput = document.getElementById('filterKeywordUngVien');
+        const jobSelect = document.getElementById('filterJobUngVien');
+        const statusSelect = document.getElementById('filterStatusUngVien');
+        const sortSelect = document.getElementById('filterSortUngVien');
+        const btnReset = document.getElementById('btnResetUngVien');
+        const listContainer = document.getElementById('listUngVien');
+        const countEl = document.getElementById('countUngVien');
+        const emptyEl = document.getElementById('emptyFilterUngVien');
+        if (!listContainer) return;
+
+        function applyFilterUngVien() {
+            const kw = (kwInput?.value || '').trim().toLowerCase();
+            const job = jobSelect?.value || '';
+            const status = statusSelect?.value || '';
+            const sort = sortSelect?.value || 'moi-nhat';
+
+            const items = Array.from(listContainer.querySelectorAll('.ung-vien-item'));
+            items.sort((a, b) => {
+                const dateA = Number(a.dataset.date || 0);
+                const dateB = Number(b.dataset.date || 0);
+                const repA = Number(a.dataset.reputation || 0);
+                const repB = Number(b.dataset.reputation || 0);
+                const salA = Number(a.dataset.salary || 0);
+                const salB = Number(b.dataset.salary || 0);
+                if (sort === 'cu-nhat') return dateA - dateB;
+                if (sort === 'uy-tin-cao') return repB - repA;
+                if (sort === 'luong-thap') return salA - salB;
+                if (sort === 'luong-cao') return salB - salA;
+                return dateB - dateA;
+            });
+
+            let visibleCount = 0;
+            items.forEach(item => {
+                listContainer.appendChild(item);
+                const searchText = item.dataset.search || '';
+                const itemJob = item.dataset.job || '';
+                const itemStatus = item.dataset.status || '';
+
+                const matchKw = !kw || searchText.includes(kw);
+                const matchJob = !job || itemJob === job;
+                const matchStatus = !status || itemStatus === status;
+                const visible = matchKw && matchJob && matchStatus;
+
+                item.classList.toggle('d-none', !visible);
+                if (visible) visibleCount++;
+            });
+
+            if (countEl) countEl.textContent = visibleCount;
+            if (emptyEl) emptyEl.classList.toggle('d-none', visibleCount > 0);
+        }
+
+        [kwInput, jobSelect, statusSelect, sortSelect].forEach(el => {
+            if (!el) return;
+            el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', applyFilterUngVien);
+        });
+
+        btnReset?.addEventListener('click', () => {
+            if (kwInput) kwInput.value = '';
+            if (jobSelect) jobSelect.value = '';
+            if (statusSelect) statusSelect.value = '';
+            if (sortSelect) sortSelect.value = 'moi-nhat';
+            applyFilterUngVien();
+        });
+    })();
+</script>

@@ -1,4 +1,4 @@
-﻿using System.Reflection.Metadata.Ecma335;
+using System.Reflection.Metadata.Ecma335;
 using FreelancerStudent.API.DTOs.ReponseDTOs;
 using FreelancerStudent.API.DTOs.ReponsesDTO;
 using FreelancerStudent.API.Helper;
@@ -124,6 +124,8 @@ namespace FreelancerStudent.API.Services
                     trangthaiNhanViec = free.trangthaiNhanViec,
                     chiPhiTu = free.chiPhiTu,
                     diemDanhGiaTrungBinh = sao,
+                    diemUyTin = free.diemUyTin,
+                    soLanViPham = free.soLanViPham,
                     soLuotDanhGia = soLuot,
                     ngayTao = free.User?.ngayTao ?? DateTime.UtcNow,
                     daXacMinhSinhVien = dsMinhChung.FirstOrDefault(m => m.maUser == free.maUser)?.trangThaiGuiMinhChung == "Đã xác minh",
@@ -151,9 +153,9 @@ namespace FreelancerStudent.API.Services
         }
 
         //Tuấn
-        public async Task<ChiTietHoSoFreelancer_ReponseDTO?> layChiTietHoSoAsync(int maFreelancerStudents)
+        public async Task<ChiTietHoSoFreelancer_ReponseDTO?> layChiTietHoSoAsync(int id, bool theoMaUser = false)
         {
-            var entity = await _freelancerStudentRepository.layChiTietTheoIdAsync(maFreelancerStudents);
+            var entity = await _freelancerStudentRepository.layChiTietTheoIdAsync(id, theoMaUser);
             if (entity == null) return null;
 
             return new ChiTietHoSoFreelancer_ReponseDTO
@@ -170,6 +172,8 @@ namespace FreelancerStudent.API.Services
                 diaDiemFreelancerStudent = entity.diaDiemFreelancerStudent,
                 namThu = entity.namThu,
                 GPA = entity.GPA,
+                diemUyTin = entity.diemUyTin,
+                soLanViPham = entity.soLanViPham,
                 nienKhoa = entity.nienKhoa,
                 gioithieu = entity.gioithieu,
                 kyNangCoBan = entity.kyNangCoBan,
@@ -317,6 +321,8 @@ namespace FreelancerStudent.API.Services
                     ChiPhiTu = freelancer.chiPhiTu,
                     DiemDanhGiaTrungBinh = freelancer.diemDanhGiaTrungBinh,
                     SoLuotDanhGia = freelancer.soLuotDanhGia,
+                    DiemUyTin = freelancer.diemUyTin,
+                    SoLanViPham = freelancer.soLanViPham,
                     TyLeHaiLong = tongDanhGia == 0 ? 0 : Math.Round(danhGiaTot * 100d / tongDanhGia, 1),
                     SoDuAnHoanThanh = soDuAnHoanThanh,
                     SoKhachHang = soKhachHang,

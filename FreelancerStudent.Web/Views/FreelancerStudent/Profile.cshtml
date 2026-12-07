@@ -687,9 +687,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
             <!-- Cover image -->
             <div class="cover-image-container">
                 <div class="cover-overlay"></div>
-                <div class="cover-quote-art d-none d-md-block">
-                    Build<br />a better<br />Future
-                </div>
+              
             </div>
 
             @if (isProfileOwner)
@@ -843,10 +841,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                 </label>
                                                 <textarea name="gioiThieu" class="form-control rounded-0" rows="5" required
                                                           placeholder="Chia sẻ về đam mê, kinh nghiệm, thế mạnh và định hướng công việc của bạn...">@(Model.Portfolio?.MoTaBanThan ?? Model.FreelancerStudent?.Gioithieu ?? "")</textarea>
-                                                <small class="text-muted mt-1 d-block" style="font-size: 0.78rem;">
-                                                    Lời giới thiệu sẽ xuất hiện trên trang hồ sơ và card tìm kiếm freelancer của
-                                                    bạn.
-                                                </small>
+                                               
                                             </div>
 
                                             <div class="mb-3">
@@ -856,7 +851,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                            value="@(Model.Portfolio?.Url_video ?? "")"
                                                            placeholder="https://youtube.com/... hoặc https://loom.com/..." />
                                                     <small class="text-muted mt-1 d-block" style="font-size: 0.78rem;">
-                                                        Dán link YouTube, Loom hoặc Vimeo nếu bạn có video giới thiệu.
+                                                        Dán link YouTube, Drive ... nếu bạn có video giới thiệu
                                                     </small>
                                                 </div>
                                             </div>
@@ -896,8 +891,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                name="inputDiaDiem"
                                                                value="@Model.FreelancerStudent.DiaDiemFreelancerStudent" maxlength="100"
                                                                placeholder="VD: TP. Hồ Chí Minh, Hà Nội, Toàn quốc (Remote)..." />
-                                                        <div class="form-text">Tối đa 100 ký tự. Nơi bạn sẵn sàng nhận dự án hoặc làm
-                                                            việc từ xa.</div>
+                                                        
                                                             <div class="mt-2 d-flex flex-wrap gap-1">
                                                                 <span
                                                                     class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
@@ -909,10 +903,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                     <span
                                                                     class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
                                                                     data-target="inputDiaDiem" data-val="Đà Nẵng">+ Đà Nẵng</span>
-                                                                    <span
-                                                                        class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
-                                                                        data-target="inputDiaDiem" data-val="Toàn quốc (Remote)">+ Toàn quốc
-                                                                        (Remote)</span>
+                                                                   
                                                                     </div>
                                                                 </div>
 
@@ -931,20 +922,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                     </div>
                                                                     <div class="form-text">Mức ngân sách ước tính bạn mong muốn khi nhận dự án (tối
                                                                         thiểu 0 VNĐ).</div>
-                                                                        <div class="mt-2 d-flex flex-wrap gap-1">
-                                                                            <span
-                                                                            class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
-                                                                            data-target="inputChiPhiTu" data-val="200000">+ 200k</span>
-                                                                            <span
-                                                                            class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
-                                                                            data-target="inputChiPhiTu" data-val="500000">+ 500k</span>
-                                                                            <span
-                                                                            class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
-                                                                            data-target="inputChiPhiTu" data-val="1000000">+ 1 Triệu</span>
-                                                                            <span
-                                                                            class="badge bg-light text-secondary border cursor-pointer quick-badge rounded-0"
-                                                                            data-target="inputChiPhiTu" data-val="2000000">+ 2 Triệu</span>
-                                                                        </div>
+                                                                        
                                                                     </div>
 
                                                                     <!-- Ngôn ngữ -->
@@ -955,8 +933,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                         <input type="text" class="form-control rounded-0" id="inputNgonNgu" name="ngonNgu"
                                                                                value="@Model.FreelancerStudent.NgonNgu" maxlength="100"
                                                                                placeholder="VD: Tiếng Việt, Tiếng Anh (Giao tiếp tốt)..." />
-                                                                        <div class="form-text">Các ngoại ngữ hoặc tiếng mẹ đẻ bạn có thể sử dụng khi
-                                                                            giao tiếp và làm việc. Phân cách bằng dấu phẩy.</div>
+                                                                        <div class="form-text"> Phân cách bằng dấu phẩy.</div>
                                                                             <div class="mt-2 d-flex flex-wrap gap-1">
                                                                                 <span
                                                                                 class="badge bg-light text-secondary border cursor-pointer append-badge rounded-0"
@@ -982,13 +959,13 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                                     <!-- Kỹ năng cơ bản -->
                                                                                     <div class="col-12">
                                                                                         <label for="inputKyNangCoBan" class="form-label fw-semibold text-dark">
-                                                                                            Kỹ năng cơ bản / Tin học văn phòng / Kỹ năng mềm
+                                                                                            Kỹ năng mềm
                                                                                         </label>
                                                                                         <input type="text" class="form-control rounded-0" id="inputKyNangCoBan" name="kyNangCoBan"
                                                                                                value="@Model.FreelancerStudent.KyNangCoBan"
                                                                                                maxlength="150"
                                                                                                placeholder="VD: Word, Excel, PowerPoint, Canva, Làm việc nhóm..." />
-                                                                                        <div class="form-text">Tối đa 150 ký tự. Kỹ năng hỗ trợ ngoài chuyên môn sâu.
+                                                                                        <div class="form-text">Tối đa 150 ký tự.
                                                                                             Phân cách bằng dấu phẩy.</div>
                                                                                             <div class="mt-2 d-flex flex-wrap gap-1">
                                                                                                 <span
@@ -1243,6 +1220,20 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                                                         </div>
                                                                                                     </div>
 
+                                                                                                <!-- Stat 6: Reputation Score -->
+                                                                                                <div class="col metric-col">
+                                                                                                    <div>
+                                                                                                        <div class="metric-main-value @(Model.FreelancerStudent.DiemUyTin >= 5 ? "text-success" : (Model.FreelancerStudent.DiemUyTin >= 3 ? "text-warning" : "text-danger"))">
+                                                                                                            @Model.FreelancerStudent.DiemUyTin.ToString("0.##")
+                                                                                                        </div>
+                                                                                                        <div class="metric-sub-label">Điểm uy tín</div>
+                                                                                                        @if (isProfileOwner)
+                                                                                                        {
+                                                                                                            <a asp-controller="BaoCaoViPham" asp-action="Index" asp-fragment="lich-su-diem" class="small">Lịch sử điểm uy tín</a>
+                                                                                                        }
+                                                                                                    </div>
+                                                                                                </div>
+
                                                                                                 </div>
                                                                                             </div>
 
@@ -1257,21 +1248,9 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                                                                                 <a href="#reviews-content" class="profile-tab-item" data-profile-tab="reviews">
                                                                                                     Đánh giá (@(Model.ThongKeDanhGia?.tongLuotDanhGia ?? Model.FreelancerStudent.SoLuotDanhGia))
                                                                                                 </a>
-                                                                                                <a href="#kynang" class="profile-tab-item" data-profile-tab="overview">
-                                                                                                    Kỹ năng
-                                                                                                </a>
-                                                                                                <a href="#hocvan" class="profile-tab-item" data-profile-tab="overview">
-                                                                                                    Học vấn
-                                                                                                </a>
-                                                                                                <a href="#chungchi" class="profile-tab-item" data-profile-tab="overview">
-                                                                                                    Chứng chỉ
-                                                                                                </a>
-                                                                                                <a href="#dichvu" class="profile-tab-item" data-profile-tab="overview">
-                                                                                                    Dịch vụ
-                                                                                                </a>
-                                                                                                <a href="#hoatdong" class="profile-tab-item" data-profile-tab="overview">
-                                                                                                    Hoạt động
-                                                                                                </a>
+                                                                                              
+                                                                                               
+                                                                                               
                                                                                             </div>
 
                                                                                             <!-- ==================== PORTFOLIO CONTENT ==================== -->
@@ -1601,7 +1580,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
 
                                                                                                                                                             <!-- 2. Chứng chỉ / Xác minh sinh viên -->
                                                                                                                                                             <div class="section-card">
-                                                                                                                                                                <h5 class="section-card-title">Chứng chỉ & Xác minh</h5>
+                                                                                                                                                                <h5 class="section-card-title">Xác minh sinh viên</h5>
                                                                                                                                                                 @if (Model.MinhChung != null)
                                                                                                                                                                 {
                                                                                                                                                                     <div>

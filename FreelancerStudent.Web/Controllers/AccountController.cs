@@ -20,6 +20,56 @@ namespace FreelancerStudent.Web.Controllers
         }
 
         [HttpGet]
+        public IActionResult QuenMatKhau() => View(new ForgotPasswordViewModel());
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(8192)]
+        public async Task<IActionResult> QuenMatKhau(ForgotPasswordViewModel model, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var result = await _authWebService.QuenMatKhauAsync(model, cancellationToken);
+            if (!result.success)
+            {
+                ModelState.AddModelError(string.Empty, result.message!);
+                return View(model);
+            }
+
+            TempData["RecoveryMessage"] = result.message;
+            TempData["RecoveryEmail"] = model.Email.Trim();
+            return RedirectToAction(nameof(DatLaiMatKhau));
+        }
+
+        [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult DatLaiMatKhau() => View(new ResetPasswordViewModel
+        {
+            Email = TempData["RecoveryEmail"] as string ?? string.Empty
+        });
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(8192)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> DatLaiMatKhau(ResetPasswordViewModel model, CancellationToken cancellationToken)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _authWebService.DatLaiMatKhauAsync(model, cancellationToken);
+                if (result.success)
+                {
+                    TempData["PasswordResetCompleted"] = result.message;
+                    return RedirectToAction(nameof(DatLaiMatKhau));
+                }
+
+                ModelState.AddModelError(string.Empty, result.message!);
+            }
+
+            return View(new ResetPasswordViewModel { Email = model.Email });
+        }
+
+        [HttpGet]
         public async Task<IActionResult> DangKy(int? role = null)
         {
             var maUser = HttpContext.Session.GetInt32("maUser");

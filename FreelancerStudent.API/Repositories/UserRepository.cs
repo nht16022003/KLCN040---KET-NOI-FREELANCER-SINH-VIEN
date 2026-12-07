@@ -90,6 +90,21 @@ namespace FreelancerStudent.API.Repositories
         }
         //Tuấn Anh
 
+        public Task<Users?> timUserTheoEmailKhoiPhucAsync(string normalizedEmail, CancellationToken cancellationToken) =>
+            _context.Users.AsNoTracking()
+                .FirstOrDefaultAsync(user => user.emailUser.Trim().ToLower() == normalizedEmail, cancellationToken);
+
+        public async Task<bool> capNhatMatKhauKhoiPhucAsync(int maUser, string email, string hashCu, string hashMoi,
+            CancellationToken cancellationToken)
+        {
+            var updated = await _context.Users
+                .Where(user => user.maUser == maUser &&
+                    EF.Functions.Collate(user.emailUser, "Latin1_General_100_BIN2") == email &&
+                    EF.Functions.Collate(user.pashWordHash, "Latin1_General_100_BIN2") == hashCu)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.pashWordHash, hashMoi), cancellationToken);
+            return updated == 1;
+        }
+
         public async Task<Users> capNhatThongTinUserAsync(Users user)
         {
             _context.Users.Update(user);

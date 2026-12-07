@@ -1,5 +1,6 @@
 
 using FreelancerStudent.API.Data;
+using FreelancerStudent.API.Helper;
 using FreelancerStudent.API.DTOs.RequestDTOs;
 using FreelancerStudent.API.DTOs.ReponseDTOs;
 using FreelancerStudent.API.Models;
@@ -86,8 +87,7 @@ namespace FreelancerStudent.API.Services
                 throw new ArgumentException(
                     "Vui lòng cung cấp đường dẫn sản phẩm.");
 
-            using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, hd.maHD);
 
             var moiNhat = await _banGiaoRepo
                 .GetLatestAsync(request.MaHD);
@@ -204,8 +204,7 @@ namespace FreelancerStudent.API.Services
                 throw new InvalidOperationException(
                     "Sản phẩm không ở trạng thái chờ nghiệm thu (đang ở trạng thái Chưa đạt hoặc đã nghiệm thu).");
 
-            using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, hd.maHD);
 
             var yc = new YeuCauChinhSua
             {

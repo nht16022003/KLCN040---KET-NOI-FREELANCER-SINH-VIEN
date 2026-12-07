@@ -19,6 +19,8 @@
         public string? tenChuyenNganh { get; set; }
         public int namThu { get; set; }
         public double GPA { get; set; }
+        public decimal? diemUyTin { get; set; }
+        public int soLanViPham { get; set; }
         public double diemDanhGiaTrungBinh { get; set; } = 0;
         public int soLuotDanhGia { get; set; } = 0;
         public bool daXacMinhSinhVien { get; set; } = false;

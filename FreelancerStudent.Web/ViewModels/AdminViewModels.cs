@@ -60,6 +60,8 @@ namespace FreelancerStudent.Web.ViewModels
         public string RoleName { get; set; } = string.Empty;
         public string? Avatar { get; set; }
         public string? ThongTinPhu { get; set; } // Trường ĐH hoặc Tên công ty
+        public decimal? DiemUyTin { get; set; }
+        public int? SoLanViPham { get; set; }
         public decimal SoDuVi { get; set; }
     }
 

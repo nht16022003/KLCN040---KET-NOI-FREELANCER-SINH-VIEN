@@ -1,5 +1,6 @@
 
 using FreelancerStudent.API.Data;
+using FreelancerStudent.API.Helper;
 using FreelancerStudent.API.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -188,6 +189,7 @@ namespace FreelancerStudent.API.Repositories
 
             try
             {
+                var trangThaiHienTai = await HopDongLifecycle.KhoaTrangThaiAsync(_context, maHD);
                 var hopDong = await _context.HopDongs
                     .FirstOrDefaultAsync(h => h.maHD == maHD);
 
@@ -196,7 +198,7 @@ namespace FreelancerStudent.API.Repositories
                     return false;
                 }
 
-                if (hopDong.trangThai != "ChoXacNhan")
+                if (trangThaiHienTai != "ChoXacNhan")
                 {
                     throw new InvalidOperationException(
                         "Hợp đồng không còn ở trạng thái chờ xác nhận.");
@@ -258,6 +260,10 @@ namespace FreelancerStudent.API.Repositories
         {
             if (string.IsNullOrWhiteSpace(maHD)) return false;
 
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            if (await HopDongLifecycle.KhoaTrangThaiAsync(_context, maHD) == HopDongLifecycle.KetThuc)
+                throw new InvalidOperationException("Hợp đồng đã kết thúc và không thể xóa.");
+
             var hopDong = await _context.HopDongs
                 .Include(h => h.GiaiDoan_HopDongs)
                 .Include(h => h.Tasks)
@@ -267,6 +273,7 @@ namespace FreelancerStudent.API.Repositories
 
             _context.HopDongs.Remove(hopDong);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return true;
         }
 

@@ -1,0 +1,765 @@
+@using FreelancerStudent.Web.Helpers
+@model FreelancerStudent.Web.Controllers.BaoCaoViPhamTrangViewModel
+@{
+    ViewData["Title"] = "Báo cáo vi phạm và điểm uy tín";
+    var tongHoSo = Model.BaoCaos.Count;
+    var dangXuLy = Model.BaoCaos.Count(x => x.TrangThai is "CHO_TIEP_NHAN" or "CHO_ADMIN");
+    var daGiaiQuyet = Model.BaoCaos.Count(x => x.TrangThai == "DA_GIAI_QUYET");
+
+    string BadgeClassTrangThai(string? trangThai) => trangThai?.Trim().ToUpperInvariant() switch
+    {
+        "CHO_TIEP_NHAN" => "status-dot-wait",
+        "CHO_ADMIN" => "status-dot-review",
+        "DA_GIAI_QUYET" => "status-dot-done",
+        "CHUYEN_TRANH_CHAP" => "status-dot-dispute",
+        _ => "status-dot-default"
+    };
+}
+
+<style>
+    .ent-bcvp {
+        background-color: #F7F8FA;
+        min-height: 85vh;
+        padding: 24px 0 56px;
+        color: #1E293B;
+    }
+
+    .ent-bcvp .ent-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .ent-bcvp .ent-title {
+        font-size: 1.375rem;
+        font-weight: 600;
+        color: #0F172A;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+    }
+
+    .ent-bcvp .ent-subtitle {
+        font-size: 0.875rem;
+        color: #64748B;
+        margin: 0;
+    }
+
+    /* Dải thống kê ngang phân tách bằng hairline */
+    .ent-bcvp .ent-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+
+    .ent-bcvp .ent-kpi-cell {
+        padding: 16px 20px;
+        border-right: 1px solid #E2E8F0;
+    }
+
+    .ent-bcvp .ent-kpi-cell:last-child {
+        border-right: none;
+    }
+
+    .ent-bcvp .ent-kpi-label {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 6px;
+    }
+
+    .ent-bcvp .ent-kpi-num {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #0F172A;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ent-bcvp .ent-kpi-sub {
+        font-size: 0.8rem;
+        font-weight: 400;
+        color: #64748B;
+        margin-left: 6px;
+    }
+
+    /* Khối nghiệp vụ phẳng, không shadow, border mảnh */
+    .ent-bcvp .ent-sheet {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+
+    .ent-bcvp .ent-sheet-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .ent-bcvp .ent-sheet-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #0F172A;
+        margin: 0;
+    }
+
+    .ent-bcvp .ent-count-meta {
+        font-size: 0.8125rem;
+        color: #64748B;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Thanh lọc gọn tích hợp */
+    .ent-bcvp .ent-toolbar {
+        padding: 12px 20px;
+        background-color: #FAFAFB;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .ent-bcvp .form-control,
+    .ent-bcvp .form-select,
+    .ent-bcvp .btn {
+        border-radius: 4px !important;
+        font-size: 0.85rem;
+    }
+
+    .ent-bcvp .form-control:focus,
+    .ent-bcvp .form-select:focus {
+        border-color: #1B5E36;
+        box-shadow: 0 0 0 2px rgba(27, 94, 54, 0.12);
+    }
+
+    .ent-bcvp .ent-btn-primary {
+        background-color: #1B5E36;
+        border-color: #1B5E36;
+        color: #FFFFFF;
+        font-weight: 500;
+    }
+
+    .ent-bcvp .ent-btn-primary:hover {
+        background-color: #154728;
+        border-color: #154728;
+        color: #FFFFFF;
+    }
+
+    .ent-bcvp .ent-btn-outline {
+        background-color: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        color: #1E293B;
+        font-weight: 500;
+    }
+
+    .ent-bcvp .ent-btn-outline:hover {
+        border-color: #1B5E36;
+        color: #1B5E36;
+        background-color: #F8FAF9;
+    }
+
+    /* Bảng dữ liệu nghiệp vụ */
+    .ent-bcvp .ent-table {
+        margin-bottom: 0;
+        font-size: 0.875rem;
+    }
+
+    .ent-bcvp .ent-table thead th {
+        background-color: #FAFAFB;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 1px solid #E2E8F0;
+        padding: 11px 16px;
+        white-space: nowrap;
+    }
+
+    .ent-bcvp .ent-table tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #F1F5F9;
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .ent-bcvp .ent-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .ent-bcvp .ent-table tbody tr:hover td {
+        background-color: #F8FAFC;
+    }
+
+    .ent-bcvp .ent-mono {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    /* Chỉ báo trạng thái tối giản theo ngữ nghĩa */
+    .ent-bcvp .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.83rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .ent-bcvp .status-indicator::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .ent-bcvp .status-dot-wait { color: #92400E; }
+    .ent-bcvp .status-dot-wait::before { background-color: #D97706; }
+
+    .ent-bcvp .status-dot-review { color: #1E40AF; }
+    .ent-bcvp .status-dot-review::before { background-color: #2563EB; }
+
+    .ent-bcvp .status-dot-done { color: #166534; }
+    .ent-bcvp .status-dot-done::before { background-color: #16A34A; }
+
+    .ent-bcvp .status-dot-dispute { color: #991B1B; }
+    .ent-bcvp .status-dot-dispute::before { background-color: #DC2626; }
+
+    .ent-bcvp .status-dot-default { color: #475569; }
+    .ent-bcvp .status-dot-default::before { background-color: #94A3B8; }
+
+    /* Danh sách khiếu nại dạng dòng phân tách */
+    .ent-bcvp .appeal-item {
+        padding: 16px 20px;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .ent-bcvp .appeal-item:last-child {
+        border-bottom: none;
+    }
+
+    .ent-bcvp .appeal-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .ent-bcvp .appeal-content {
+        font-size: 0.875rem;
+        color: #334155;
+        margin-bottom: 12px;
+        line-height: 1.5;
+    }
+
+    /* Khu vực quy tắc nghiệp vụ dạng bảng + tham số */
+    .ent-bcvp .policy-grid {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+    }
+
+    .ent-bcvp .policy-params {
+        padding: 16px 20px;
+        border-right: 1px solid #E2E8F0;
+        background-color: #FAFAFB;
+    }
+
+    .ent-bcvp .policy-param-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid #E2E8F0;
+        font-size: 0.84rem;
+    }
+
+    .ent-bcvp .policy-param-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .ent-bcvp .policy-param-row:first-child {
+        padding-top: 0;
+    }
+
+    .ent-bcvp .policy-param-label {
+        color: #64748B;
+        font-weight: 500;
+    }
+
+    .ent-bcvp .policy-param-val {
+        color: #0F172A;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .ent-bcvp .policy-rules-table td,
+    .ent-bcvp .policy-rules-table th {
+        padding: 10px 16px;
+        font-size: 0.84rem;
+    }
+
+    .ent-bcvp .ent-link {
+        color: #1B5E36;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .ent-bcvp .ent-link:hover {
+        text-decoration: underline;
+        color: #154728;
+    }
+
+    .ent-bcvp .alert {
+        border-radius: 4px !important;
+        font-size: 0.875rem;
+    }
+
+    @@media (max-width: 991.98px) {
+        .ent-bcvp .policy-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ent-bcvp .policy-params {
+            border-right: none;
+            border-bottom: 1px solid #E2E8F0;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .ent-bcvp .ent-kpi-cell {
+            border-right: none;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .ent-bcvp .ent-kpi-cell:last-child {
+            border-bottom: none;
+        }
+    }
+</style>
+
+<div class="ent-bcvp">
+    <div class="container">
+        <!-- 4.1 Header trang -->
+        <header class="ent-header">
+            <div>
+                <h1 class="ent-title">Báo cáo vi phạm hợp đồng</h1>
+                <p class="ent-subtitle">Quản lý hồ sơ vi phạm, tiến trình giải trình và điểm uy tín tài khoản.</p>
+            </div>
+            <a asp-controller="HopDong" asp-action="Index" class="btn ent-btn-outline px-3">
+                Danh sách hợp đồng
+            </a>
+        </header>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+
+        <!-- 4.2 Dải thống kê ngang -->
+        <section class="ent-kpi-strip" aria-label="Tổng quan vi phạm">
+            <div class="ent-kpi-cell">
+                <div class="ent-kpi-label">Tổng hồ sơ vi phạm</div>
+                <div class="ent-kpi-num">@tongHoSo</div>
+            </div>
+            <div class="ent-kpi-cell">
+                <div class="ent-kpi-label">Đang xử lý</div>
+                <div class="ent-kpi-num" style="color: #B45309;">@dangXuLy</div>
+            </div>
+            <div class="ent-kpi-cell">
+                <div class="ent-kpi-label">Đã giải quyết</div>
+                <div class="ent-kpi-num" style="color: #1B5E36;">@daGiaiQuyet</div>
+            </div>
+            @if (Model.DiemUyTin != null)
+            {
+                var diemColor = Model.DiemUyTin.diemUyTin >= 5 ? "#1B5E36" : (Model.DiemUyTin.diemUyTin >= 3 ? "#B45309" : "#B91C1C");
+                <div class="ent-kpi-cell">
+                    <div class="ent-kpi-label">Điểm uy tín hiện tại</div>
+                    <div class="ent-kpi-num" style="color: @diemColor;">
+                        @Model.DiemUyTin.diemUyTin.ToString("0.##")
+                        <span class="ent-kpi-sub">@Model.DiemUyTin.soLanViPham lần vi phạm</span>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <!-- 4.5 Khiếu nại chờ xử lý (Admin) -->
+        @if (Model.Role == "Admin" && Model.KhieuNais.Count > 0)
+        {
+            <section class="ent-sheet">
+                <div class="ent-sheet-header">
+                    <h2 class="ent-sheet-title">Khiếu nại chờ xử lý</h2>
+                    <span class="ent-count-meta">@Model.KhieuNais.Count hồ sơ chờ kết luận</span>
+                </div>
+                <div>
+                    @foreach (var appeal in Model.KhieuNais)
+                    {
+                        <div class="appeal-item">
+                            <div class="appeal-meta">
+                                <div class="small">
+                                    <span class="ent-mono">Hợp đồng #@appeal.BaoCao?.MaHD</span>
+                                    <span class="text-muted mx-1">&middot;</span>
+                                    <span class="fw-medium text-dark">@appeal.FreelancerStudent?.tenUser</span>
+                                    <span class="text-muted mx-1">&middot;</span>
+                                    <span class="text-muted">@appeal.NgayTao.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <a asp-action="ChiTiet" asp-route-id="@appeal.MaBaoCao" class="ent-link small">
+                                    Xem hồ sơ và minh chứng &rarr;
+                                </a>
+                            </div>
+                            <div class="appeal-content">@appeal.NoiDung</div>
+                            <form asp-action="KetLuanKhieuNai" method="post" class="row g-2 align-items-center">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="MaKhieuNai" value="@appeal.MaKhieuNai" />
+                                <div class="col-12 col-md-3">
+                                    <select class="form-select form-select-sm" name="ChapNhan" aria-label="Quyết định khiếu nại">
+                                        <option value="true">Chấp nhận khiếu nại</option>
+                                        <option value="false">Từ chối khiếu nại</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-7">
+                                    <input class="form-control form-control-sm" name="KetQua" required maxlength="2000" placeholder="Nhập kết quả và lý do xử lý..." />
+                                </div>
+                                <div class="col-12 col-md-2">
+                                    <button class="btn ent-btn-primary btn-sm w-100" type="submit">
+                                        Gửi kết quả
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- 4.6 & 4.7 Danh sách hồ sơ báo cáo vi phạm + Bộ lọc -->
+        <section class="ent-sheet">
+            <div class="ent-sheet-header">
+                <h2 class="ent-sheet-title">Danh sách hồ sơ báo cáo</h2>
+                <span class="ent-count-meta">
+                    Hiển thị <strong id="countHoSo" class="text-dark">@tongHoSo</strong> / @tongHoSo hồ sơ
+                </span>
+            </div>
+
+            @if (Model.BaoCaos.Count == 0)
+            {
+                <div class="text-center text-muted small py-5">Chưa có báo cáo vi phạm nào.</div>
+            }
+            else
+            {
+                <div class="ent-toolbar">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-lg-4">
+                            <input type="text" id="filterKeywordViPham" class="form-control form-control-sm"
+                                   aria-label="Tìm kiếm hồ sơ"
+                                   placeholder="Tìm mã hợp đồng, loại vi phạm, đối tác..." />
+                        </div>
+                        <div class="col-6 col-sm-4 col-lg-2">
+                            <select id="filterStatusViPham" class="form-select form-select-sm" aria-label="Lọc trạng thái">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="CHO_TIEP_NHAN">Chờ tiếp nhận</option>
+                                <option value="CHO_ADMIN">Chờ Admin xử lý</option>
+                                <option value="DA_GIAI_QUYET">Đã giải quyết</option>
+                                <option value="CHUYEN_TRANH_CHAP">Chuyển tranh chấp</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-sm-4 col-lg-2">
+                            <select id="filterEvidenceViPham" class="form-select form-select-sm" aria-label="Lọc minh chứng">
+                                <option value="">Tất cả minh chứng</option>
+                                <option value="co">Có tệp minh chứng</option>
+                                <option value="khong">Chưa có tệp</option>
+                            </select>
+                        </div>
+                        <div class="col-8 col-sm-2 col-lg-2">
+                            <select id="filterSortViPham" class="form-select form-select-sm" aria-label="Sắp xếp">
+                                <option value="moi-nhat">Mới nhất</option>
+                                <option value="cu-nhat">Cũ nhất</option>
+                            </select>
+                        </div>
+                        <div class="col-4 col-sm-2 col-lg-2">
+                            <button type="button" id="btnResetViPham" class="btn ent-btn-outline btn-sm w-100">
+                                Xóa lọc
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table ent-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Mã hợp đồng</th>
+                                <th>Loại vi phạm</th>
+                                <th>Đối tác</th>
+                                <th>Ngày báo cáo</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyBaoCaoViPham">
+                            @foreach (var item in Model.BaoCaos)
+                            {
+                                var doiTac = Model.Role == "FreelancerStudent" ? item.TenNhaTuyenDung : item.TenFreelancer;
+                                var hasEvidence = item.TepMinhChungs.Count > 0;
+                                <tr class="bcvp-row"
+                                    data-search="@($"{item.MaHD} {item.LoaiViPham} {doiTac}".ToLowerInvariant())"
+                                    data-status="@(item.TrangThai?.Trim().ToUpperInvariant())"
+                                    data-evidence="@(hasEvidence ? "co" : "khong")"
+                                    data-date="@item.NgayBaoCao.Ticks">
+                                    <td class="ent-mono">#@item.MaHD</td>
+                                    <td class="fw-medium text-dark">@item.LoaiViPham</td>
+                                    <td>@doiTac</td>
+                                    <td class="text-muted text-nowrap" style="font-variant-numeric: tabular-nums;">
+                                        @item.NgayBaoCao.ToLocalTime().ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        <span class="status-indicator @BadgeClassTrangThai(item.TrangThai)">
+                                            @BaoCaoViPhamLabels.HienThi(item.TrangThai)
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        @if (hasEvidence)
+                                        {
+                                            <a asp-action="ChiTiet" asp-route-id="@item.MaBaoCao" asp-fragment="minh-chung"
+                                               class="ent-link small me-3">
+                                                @item.TepMinhChungs.Count tệp minh chứng
+                                            </a>
+                                        }
+                                        <a asp-action="ChiTiet" asp-route-id="@item.MaBaoCao"
+                                           class="btn ent-btn-outline btn-sm px-3">
+                                            Xem hồ sơ
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            <tr id="emptyFilterViPham" class="d-none">
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Không có hồ sơ báo cáo nào khớp với bộ lọc hiện tại.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <!-- 4.4 Lịch sử thay đổi điểm uy tín (Freelancer) -->
+        @if (Model.DiemUyTin != null)
+        {
+            <section class="ent-sheet">
+                <div class="ent-sheet-header">
+                    <h2 id="lich-su-diem" class="ent-sheet-title">Lịch sử thay đổi điểm uy tín</h2>
+                    @if (Model.DiemUyTin.LichSu.Count > 0)
+                    {
+                        <div>
+                            <select id="filterLoaiDiem" class="form-select form-select-sm" aria-label="Lọc biến động điểm">
+                                <option value="">Tất cả biến động</option>
+                                <option value="cong">Tăng / Hoàn điểm</option>
+                                <option value="tru">Trừ điểm vi phạm</option>
+                            </select>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.DiemUyTin.LichSu.Count == 0)
+                {
+                    <div class="text-center text-muted small py-4">Chưa có thay đổi điểm.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table ent-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Ngày</th>
+                                    <th>Lý do</th>
+                                    <th class="text-end">Điểm trước</th>
+                                    <th class="text-end">Thay đổi</th>
+                                    <th class="text-end">Điểm sau</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyLichSuDiem">
+                                @foreach (var entry in Model.DiemUyTin.LichSu)
+                                {
+                                    var thayDoi = entry.DiemSau - entry.DiemTruoc;
+                                    var deltaKind = thayDoi > 0 ? "cong" : (thayDoi < 0 ? "tru" : "giu");
+                                    var deltaColor = thayDoi < 0 ? "#B91C1C" : (thayDoi > 0 ? "#1B5E36" : "#64748B");
+                                    <tr class="diem-row" data-delta="@deltaKind">
+                                        <td class="text-muted text-nowrap" style="font-variant-numeric: tabular-nums;">
+                                            @entry.NgayTao.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                        </td>
+                                        <td>@entry.LyDo</td>
+                                        <td class="text-end" style="font-variant-numeric: tabular-nums;">@entry.DiemTruoc.ToString("0.##")</td>
+                                        <td class="text-end fw-semibold" style="color: @deltaColor; font-variant-numeric: tabular-nums;">
+                                            @thayDoi.ToString("+0.##;-0.##;0")
+                                        </td>
+                                        <td class="text-end ent-mono">@entry.DiemSau.ToString("0.##")</td>
+                                    </tr>
+                                }
+                                <tr id="emptyLichSuDiem" class="d-none">
+                                    <td colspan="5" class="text-center text-muted py-4">Không có bản ghi biến động điểm phù hợp.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+
+        <!-- 4.3 Quy tắc xử lý vi phạm & cơ chế điểm uy tín -->
+        <section class="ent-sheet mb-0">
+            <div class="ent-sheet-header">
+                <h2 class="ent-sheet-title">Quy tắc xử lý vi phạm &amp; cơ chế điểm uy tín</h2>
+                <span class="ent-count-meta">Áp dụng tự động khi Admin kết luận vi phạm</span>
+            </div>
+            <div class="policy-grid">
+                <div class="policy-params">
+                    <div class="policy-param-row">
+                        <span class="policy-param-label">Điểm uy tín khởi đầu</span>
+                        <span class="policy-param-val">5 điểm</span>
+                    </div>
+                    <div class="policy-param-row">
+                        <span class="policy-param-label">Điều kiện cộng điểm đánh giá</span>
+                        <span class="policy-param-val">Trung bình đánh giá từ 4 sao trở lên</span>
+                    </div>
+                    <div class="policy-param-row">
+                        <span class="policy-param-label">Điều kiện mở khóa tài khoản</span>
+                        <span class="policy-param-val">Hoàn điểm &amp; mở khóa khi khiếu nại được chấp nhận</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ent-table policy-rules-table">
+                        <thead>
+                            <tr>
+                                <th>Số lần vi phạm</th>
+                                <th>Mức trừ điểm</th>
+                                <th>Trạng thái tài khoản</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-medium text-dark">Vi phạm lần 1</td>
+                                <td>Trừ 1 điểm</td>
+                                <td class="text-muted">Hoạt động bình thường</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-medium text-dark">Vi phạm lần 2</td>
+                                <td style="color: #B45309; font-weight: 500;">Trừ 50% điểm hiện tại</td>
+                                <td class="text-muted">Cảnh báo tái phạm</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold" style="color: #B91C1C;">Vi phạm lần 3</td>
+                                <td style="color: #B91C1C; font-weight: 600;">Về 0 điểm</td>
+                                <td style="color: #B91C1C; font-weight: 500;">Khóa tài khoản tự động</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const kwInput = document.getElementById('filterKeywordViPham');
+        const statusSelect = document.getElementById('filterStatusViPham');
+        const evidenceSelect = document.getElementById('filterEvidenceViPham');
+        const sortSelect = document.getElementById('filterSortViPham');
+        const btnReset = document.getElementById('btnResetViPham');
+        const tbody = document.getElementById('tbodyBaoCaoViPham');
+        const countEl = document.getElementById('countHoSo');
+        const emptyRow = document.getElementById('emptyFilterViPham');
+
+        function applyFilterBaoCao() {
+            if (!tbody) return;
+            const kw = (kwInput?.value || '').trim().toLowerCase();
+            const status = statusSelect?.value || '';
+            const evidence = evidenceSelect?.value || '';
+            const sort = sortSelect?.value || 'moi-nhat';
+
+            const rows = Array.from(tbody.querySelectorAll('.bcvp-row'));
+            rows.sort((a, b) => {
+                const dateA = Number(a.dataset.date || 0);
+                const dateB = Number(b.dataset.date || 0);
+                return sort === 'cu-nhat' ? dateA - dateB : dateB - dateA;
+            });
+
+            let visibleCount = 0;
+            rows.forEach(row => {
+                tbody.appendChild(row);
+                const searchText = row.dataset.search || '';
+                const rowStatus = row.dataset.status || '';
+                const rowEvidence = row.dataset.evidence || '';
+
+                const matchKw = !kw || searchText.includes(kw);
+                const matchStatus = !status || rowStatus === status;
+                const matchEvidence = !evidence || rowEvidence === evidence;
+                const visible = matchKw && matchStatus && matchEvidence;
+
+                row.classList.toggle('d-none', !visible);
+                if (visible) visibleCount++;
+            });
+
+            if (emptyRow) {
+                tbody.appendChild(emptyRow);
+                emptyRow.classList.toggle('d-none', visibleCount > 0);
+            }
+            if (countEl) countEl.textContent = visibleCount;
+        }
+
+        [kwInput, statusSelect, evidenceSelect, sortSelect].forEach(el => {
+            if (!el) return;
+            el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', applyFilterBaoCao);
+        });
+
+        btnReset?.addEventListener('click', () => {
+            if (kwInput) kwInput.value = '';
+            if (statusSelect) statusSelect.value = '';
+            if (evidenceSelect) evidenceSelect.value = '';
+            if (sortSelect) sortSelect.value = 'moi-nhat';
+            applyFilterBaoCao();
+        });
+
+        const filterLoaiDiem = document.getElementById('filterLoaiDiem');
+        const tbodyDiem = document.getElementById('tbodyLichSuDiem');
+        const emptyDiem = document.getElementById('emptyLichSuDiem');
+        filterLoaiDiem?.addEventListener('change', () => {
+            if (!tbodyDiem) return;
+            const val = filterLoaiDiem.value;
+            let count = 0;
+            tbodyDiem.querySelectorAll('.diem-row').forEach(row => {
+                const show = !val || row.dataset.delta === val;
+                row.classList.toggle('d-none', !show);
+                if (show) count++;
+            });
+            if (emptyDiem) emptyDiem.classList.toggle('d-none', count > 0);
+        });
+    })();
+</script>

@@ -5,6 +5,8 @@
     var skillsList = !string.IsNullOrEmpty(Model.Job.Kynangyeucau)
         ? Model.Job.Kynangyeucau.Split(new[] { ',', ';' }, System.StringSplitOptions.TrimEntries)
         : new string[0];
+    var currentRole = Context.Session.GetString("tenRole") ?? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    bool isNhaTuyenDung = string.Equals(currentRole, "NhaTuyenDung", System.StringComparison.OrdinalIgnoreCase);
 }
 
 <style>
@@ -159,6 +161,13 @@
         box-shadow: 0 6px 18px rgba(27, 94, 54, 0.35);
     }
 
+    .related-jobs-list {
+        max-height: min(20rem, 50vh);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        padding-inline-end: .5rem;
+    }
+
     .related-job-item {
         border-bottom: 1px dashed #E2E8F0;
         padding-bottom: 12px;
@@ -218,9 +227,12 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-outline-secondary rounded-0 px-3" onclick="alert('Đã lưu bài viết vào mục yêu thích!')">
-                        Lưu tin
-                    </button>
+                    @if (!isNhaTuyenDung)
+                    {
+                        <button type="button" class="btn btn-outline-secondary rounded-0 px-3" onclick="alert('Đã lưu bài viết vào mục yêu thích!')">
+                            Lưu tin
+                        </button>
+                    }
                     <button type="button" class="btn btn-outline-success rounded-0 px-3" onclick="navigator.clipboard.writeText(window.location.href); alert('Đã sao chép link bài đăng!');">
                         Chia sẻ
                     </button>
@@ -325,7 +337,7 @@
                         </p>
                     </div>
                 }
-                else
+                else if (!isNhaTuyenDung)
                 {
                     <!-- 4. Hộp ứng tuyển trực tiếp -->
                     <div class="section-card" id="applyBox">
@@ -337,7 +349,6 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="maJob" value="@Model.Job.MaJob" />
                             <input type="hidden" name="tieude" value="@Model.Job.Tieude" />
-                            <input type="hidden" name="thulao" value="@(Model.Job.Thulao ?? 0)" />
 
                             <div class="mb-3">
                                 <label class="form-label text-dark fw-bold small">Thư giới thiệu / Đề xuất thực hiện: <span class="text-danger">*</span></label>
@@ -346,9 +357,10 @@
                             </div>
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label text-dark fw-bold small">Mức thù lao đề xuất (VNĐ): <span class="text-danger">*</span></label>
-                                    <input type="number" name="thulaoDeXuat" class="form-control"
-                                           value="@(Model.Job.Thulao.HasValue ? Convert.ToInt64(Model.Job.Thulao.Value) : 1500000)" required />
+                                    <label for="thulaoCongViec" class="form-label text-dark fw-bold small">Mức thù lao cố định (VNĐ)</label>
+                                    <input id="thulaoCongViec" type="text" class="form-control"
+                                           value="@(Model.Job.Thulao?.ToString("#,##0.##") ?? "Chưa quy định")" readonly />
+                                    <small class="text-muted">Mức thù lao do Nhà tuyển dụng quy định.</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label text-dark fw-bold small"><i class="fas fa-lock text-secondary me-1"></i>Thời gian hoàn thành cam kết (Cố định):</label>
@@ -362,7 +374,11 @@
                                 <label class="form-label text-dark fw-bold small">Link CV / Sản phẩm mẫu (Google Drive, Canva, Github...) (Tùy chọn):</label>
                                 <input type="text" name="fileCV" class="form-control" placeholder="https://..." />
                             </div>
-                            <button type="submit" class="btn btn-success rounded-0 px-4 py-2 fw-bold"
+                            @if (!Model.Job.Thulao.HasValue)
+                            {
+                                <p class="text-danger small">Bạn có thể ứng tuyển khi Nhà tuyển dụng đã quy định mức thù lao.</p>
+                            }
+                            <button type="submit" class="btn btn-success rounded-0 px-4 py-2 fw-bold" disabled="@(!Model.Job.Thulao.HasValue)"
                                     style="background-color: #1B5E36; border-color: #1B5E36;">
                                 Xác nhận gửi ứng tuyển
                             </button>
@@ -397,20 +413,21 @@
                             Đã tuyển đủ ứng viên
                         </div>
                     }
-                    else
+                    else if (!isNhaTuyenDung)
                     {
                         <a href="#applyBox" class="btn-apply-job">
                             Ứng tuyển ngay
                         </a>
                     }
 
-                    @{
+                    @if (!isNhaTuyenDung)
+                    {
                         bool daLuuViecHienTai = (ViewBag.DaLuuViec as bool?) ?? false;
+                        <button type="button" class="btn @(daLuuViecHienTai ? "btn-outline-danger" : "btn-outline-success") w-100 rounded-0 mt-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="btnToggleLuuDetail" onclick="toggleLuuViecDetail('@Model.Job.MaJob')">
+                            <i class="bi @(daLuuViecHienTai ? "bi-bookmark-fill" : "bi-bookmark")" id="iconLuuDetail"></i>
+                            <span id="textLuuDetail">@(daLuuViecHienTai ? "Đã lưu công việc" : "Lưu việc này")</span>
+                        </button>
                     }
-                    <button type="button" class="btn @(daLuuViecHienTai ? "btn-outline-danger" : "btn-outline-success") w-100 rounded-0 mt-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="btnToggleLuuDetail" onclick="toggleLuuViecDetail('@Model.Job.MaJob')">
-                        <i class="bi @(daLuuViecHienTai ? "bi-bookmark-fill" : "bi-bookmark")" id="iconLuuDetail"></i>
-                        <span id="textLuuDetail">@(daLuuViecHienTai ? "Đã lưu công việc" : "Lưu việc này")</span>
-                    </button>
                 </div>
 
                 <!-- Card Thông tin Doanh Nghiệp -->
@@ -450,11 +467,11 @@
                 @if (Model.RelatedJobs.Any())
                 {
                     <div class="section-card">
-                        <h5 class="section-card-title">
+                        <h5 id="related-jobs-title" class="section-card-title">
                             Việc làm khác cùng công ty
                         </h5>
 
-                        <div>
+                        <div class="related-jobs-list" role="region" aria-labelledby="related-jobs-title" tabindex="0">
                             @foreach (var related in Model.RelatedJobs)
                             {
                                 <div class="related-job-item">

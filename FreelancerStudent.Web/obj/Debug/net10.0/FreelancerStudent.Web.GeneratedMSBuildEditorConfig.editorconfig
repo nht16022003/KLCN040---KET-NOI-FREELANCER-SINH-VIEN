@@ -31,8 +31,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxEYW5nTmhhcC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/Account/DatLaiMatKhau.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxEYXRMYWlNYXRLaGF1LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/Account/MinhChung.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxNaW5oQ2h1bmcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/Account/QuenMatKhau.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxRdWVuTWF0S2hhdS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/Account/ThietLapTaiKhoan.cshtml]
@@ -81,6 +89,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/BanGiaoSanPham/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFuR2lhb1NhblBoYW1cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/BaoCaoViPham/Chitiet.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFvQ2FvVmlQaGFtXENoaXRpZXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/BaoCaoViPham/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFvQ2FvVmlQaGFtXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/KLTN/KLTN/Improve/FreelancerStudent.Web/Views/Chat/Index.cshtml]

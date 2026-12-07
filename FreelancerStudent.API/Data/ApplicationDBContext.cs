@@ -66,6 +66,10 @@ namespace FreelancerStudent.API.Data
         public DbSet<FreelancerYeuThich> FreelancerYeuThichs { get; set; }
         public DbSet<LuuViec_ChoFreelancer> LuuViec_ChoFreelancers { get; set; }
         public DbSet<UngThue> UngThues { get; set; }
+        public DbSet<BaoCaoViPhamHopDong> BaoCaoViPhamHopDongs { get; set; }
+        public DbSet<TepMinhChungViPham> TepMinhChungViPhams { get; set; }
+        public DbSet<KhieuNaiViPham> KhieuNaiViPhams { get; set; }
+        public DbSet<LichSuDiemUyTin> LichSuDiemUyTins { get; set; }
 
 
         //Sử dụng phương thức OnModelCreating và dối tượng modelBuilder để cấu hình toàn bộ quy tắc CSDL, quan hệ giữa các bảng, khóa chính/ ngoại,
@@ -453,6 +457,90 @@ namespace FreelancerStudent.API.Data
                     .WithMany()
                     .HasForeignKey(x => x.nguoiXacMinh)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<BaoCaoViPhamHopDong>(entity =>
+            {
+                entity.ToTable("BaoCaoViPhamHopDong");
+                entity.HasKey(x => x.MaBaoCao);
+
+                entity.HasOne(x => x.HopDong)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaHD)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.FreelancerStudent)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaFreelancerStudent)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.NhaTuyenDungUser)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaNhaTuyenDungUser)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.AdminUser)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaAdminUser)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<TepMinhChungViPham>(entity =>
+            {
+                entity.ToTable("TepMinhChungViPham");
+                entity.HasKey(x => x.MaTep);
+
+                entity.HasOne(x => x.BaoCao)
+                    .WithMany(b => b.TepMinhChungs)
+                    .HasForeignKey(x => x.MaBaoCao)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.NguoiTai)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaNguoiTai)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<KhieuNaiViPham>(entity =>
+            {
+                entity.ToTable("KhieuNaiViPham");
+                entity.HasKey(x => x.MaKhieuNai);
+
+                entity.HasOne(x => x.BaoCao)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaBaoCao)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.FreelancerStudent)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaFreelancerStudent)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.AdminUser)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaAdminUser)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<LichSuDiemUyTin>(entity =>
+            {
+                entity.ToTable("LichSuDiemUyTin");
+                entity.HasKey(x => x.MaLichSu);
+
+                entity.HasOne(x => x.FreelancerStudent)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaFreelancerStudent)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.BaoCao)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaBaoCao)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.NguoiThucHien)
+                    .WithMany()
+                    .HasForeignKey(x => x.MaNguoiThucHien)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

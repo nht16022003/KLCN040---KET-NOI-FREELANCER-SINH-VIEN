@@ -366,29 +366,29 @@
                         <h4 class="fw-bold mb-0" style="color: var(--fs-heading);">
                             Bàn giao và nghiệm thu sản phẩm
                         </h4>
-                        <span class="fs-badge-primary">
+                        <span class="">
                             Hợp đồng: #@Model.MaHD
                         </span>
                     </div>
                     <div class="small" style="color: var(--fs-muted);">
                         @if (Model.LaFreelancer)
                         {
-                            <span>Vai trò của bạn: <strong>Freelancer thực hiện dự án</strong></span>
+                            <span>Vai trò của bạn: <strong>Freelancer sinh viên <br></strong></span>
                         }
                         else if (Model.LaKhachHang)
                         {
-                            <span>Vai trò của bạn: <strong>Nhà tuyển dụng / Chủ dự án</strong></span>
+                            <span>Vai trò của bạn: <strong>Nhà tuyển dụng </strong></span>
                         }
-                        <span class="mx-2">•</span>
+                        
                         <span>
                             Trạng thái:
                             @if (Model.TrangThaiHopDong == "DaHoanThanh" || Model.TrangThaiHopDong == "DaThanhToan")
                             {
-                                <span class="fs-badge-status-completed ms-1">Đã hoàn thành</span>
+                                <span class="">Đã hoàn thành</span>
                             }
                             else
                             {
-                                <span class="fs-badge-status-pending ms-1">Đang thực hiện</span>
+                                <span class="">Đang thực hiện</span>
                             }
                         </span>
                     </div>
@@ -407,6 +407,11 @@
         </div>
 
         <!-- Unified Alert Notifications -->
+        @if (Model.TrangThaiHopDong == "KetThuc")
+        {
+            <div class="alert alert-secondary">Hợp đồng đã kết thúc. Trang này hiển thị lịch sử bàn giao.</div>
+        }
+
         @if (Model.LaKhachHang && (Model.TrangThaiHopDong == "DaHoanThanh"))
         {
             <div class="fs-alert fs-alert-success justify-content-between align-items-center flex-wrap gap-3 shadow-sm">
@@ -614,7 +619,7 @@
                                     }
 
                                     <span class="text-muted small">
-                                        • Ngày nộp: @item.NgayNop.ToString("dd/MM/yyyy HH:mm")
+                                         Ngày nộp: @item.NgayNop.ToString("dd/MM/yyyy HH:mm")
                                     </span>
                                 </div>
 
@@ -744,7 +749,7 @@
                                                     <div class="text-dark">@yc.NoiDungYeuCau</div>
                                                     <div class="d-flex align-items-center gap-2 mt-1 text-muted" style="font-size: 0.8rem;">
                                                         <span>@yc.NgayYeuCau.ToString("dd/MM/yyyy HH:mm")</span>
-                                                        <span>•</span>
+                                                        
                                                         <span class="badge @(yc.TrangThai == "DaNopLai" ? "bg-success" : "bg-secondary")">
                                                             @(yc.TrangThai == "DaNopLai" ? "Đã nộp lại" : "Chờ sửa")
                                                         </span>

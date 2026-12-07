@@ -1,0 +1,384 @@
+@model FreelancerStudent.Web.ViewModels.ForgotPasswordViewModel
+@{
+    ViewData["Title"] = "Quên mật khẩu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .auth-forgot-page {
+        background-color: #FFFFFF;
+        min-height: calc(100vh - 130px);
+        overflow-x: hidden;
+    }
+
+    .auth-forgot-page .auth-top-hero {
+        background: linear-gradient(180deg, #E2F2E8 0%, #FFFFFF 70%, #FFFFFF 100%);
+        padding: 28px 20px 24px;
+        text-align: center;
+    }
+
+    .auth-forgot-page .auth-top-container {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .auth-forgot-page .auth-header-subtext {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #4A6B58;
+        margin: 0 0 8px;
+        line-height: 1.5;
+    }
+
+    .auth-forgot-page .auth-hero-main-title {
+        font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+        font-weight: 800;
+        color: #0D2818;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+
+    .auth-forgot-page .auth-main-section {
+        background-color: #FFFFFF;
+        padding: 12px 20px 72px;
+    }
+
+    .auth-forgot-page .auth-center-container {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .auth-forgot-page .auth-showcase-card {
+        background: #064321e4;
+        border: 1px solid #D2E7DA;
+        border-radius: 14px !important;
+        padding: 36px 32px 32px;
+        box-shadow: 0 18px 44px rgba(13, 40, 24, 0.08);
+    }
+
+    .auth-forgot-page .auth-showcase-header {
+        text-align: center;
+        margin-bottom: 22px;
+    }
+
+    .auth-forgot-page .auth-showcase-title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+    }
+
+    .auth-forgot-page .auth-showcase-subtitle {
+        font-size: 0.88rem;
+        color: #D2E7DA;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .auth-forgot-page .auth-form-inner {
+        background-color: #FFFFFF;
+        border: 1px solid #DCEBE2;
+        border-radius: 10px !important;
+        padding: 28px 26px;
+        box-shadow: 0 8px 24px rgba(15, 38, 24, 0.04);
+    }
+
+    .auth-forgot-page .auth-label {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #1E293B;
+        margin-bottom: 8px;
+    }
+
+    .auth-forgot-page .auth-input {
+        width: 100%;
+        height: 48px;
+        padding: 11px 15px;
+        font-size: 0.94rem;
+        color: #0F172A;
+        background-color: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-forgot-page .auth-input::placeholder {
+        color: #94A3B8;
+    }
+
+    .auth-forgot-page .auth-input:focus {
+        outline: none;
+        border-color: #2B7A4B !important;
+        box-shadow: 0 0 0 3px rgba(43, 122, 75, 0.14) !important;
+    }
+
+    .auth-forgot-page .auth-btn-submit {
+        width: 100%;
+        height: 48px;
+        background-color: #2B7A4B;
+        border: 1px solid #2B7A4B;
+        border-radius: 8px !important;
+        color: #FFFFFF;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        box-shadow: 0 6px 16px rgba(43, 122, 75, 0.22);
+    }
+
+    .auth-forgot-page .auth-btn-submit:hover {
+        background-color: #1E5C37;
+        border-color: #1E5C37;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(30, 92, 55, 0.28);
+    }
+
+    .auth-forgot-page .auth-links-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #E2EFE7;
+        font-size: 0.86rem;
+    }
+
+    .auth-forgot-page .auth-link-accent {
+        color: #2B7A4B;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .auth-forgot-page .auth-link-accent:hover {
+        color: #1E5C37;
+        text-decoration: underline;
+    }
+
+    .auth-forgot-page .auth-link-muted {
+        color: #64748B;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-forgot-page .auth-link-muted:hover {
+        color: #1E5C37;
+        text-decoration: underline;
+    }
+
+    .auth-forgot-page .auth-showcase-tags {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+        padding: 0 2px;
+    }
+
+    .auth-forgot-page .auth-mini-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #D8EDE1;
+        color: #144327;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 6px 12px;
+        border: 1px solid #BFE0CD;
+        border-radius: 6px !important;
+    }
+
+    .auth-forgot-page .auth-overview-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #E6F4EC;
+        border: 1px solid #C5E2D1;
+        border-radius: 6px !important;
+        color: #1E5C37;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 5px 12px;
+        margin-bottom: 12px;
+    }
+
+    .auth-forgot-page .auth-overview-title {
+        font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+        font-weight: 800;
+        color: #0D2818;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+    }
+
+    .auth-forgot-page .auth-overview-desc {
+        font-size: 0.92rem;
+        color: #475569;
+        line-height: 1.55;
+        margin: 0 0 18px;
+    }
+
+    .auth-forgot-page .auth-numbered-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .auth-forgot-page .auth-numbered-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 13px 16px;
+        background-color: #F8FBF9;
+        border: 1px solid #E2EFE7;
+        border-radius: 10px !important;
+        transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-forgot-page .auth-numbered-card:hover {
+        background-color: #FFFFFF;
+        border-color: #2B7A4B;
+        transform: translateX(3px);
+        box-shadow: 0 6px 16px rgba(15, 38, 24, 0.05);
+    }
+
+    .auth-forgot-page .auth-num-badge {
+        width: 30px;
+        height: 30px;
+        background-color: #EAF5EE;
+        border: 1px solid #B7D7C4;
+        border-radius: 6px !important;
+        color: #1E5C37;
+        font-size: 0.78rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .auth-forgot-page .auth-num-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin: 0 0 2px;
+    }
+
+    .auth-forgot-page .auth-num-desc {
+        font-size: 0.82rem;
+        color: #64748B;
+        margin: 0;
+        line-height: 1.45;
+    }
+
+    .validation-summary-valid {
+        display: none !important;
+    }
+
+    .validation-summary-errors {
+        display: block !important;
+        font-size: 0.85rem;
+        font-weight: 600;
+        background-color: #FEF2F2;
+        border: 1px solid #FECACA;
+        border-radius: 8px !important;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+    }
+
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 18px;
+    }
+
+    @@media (max-width: 991.98px) {
+        .auth-forgot-page .auth-split-container {
+            grid-template-columns: 1fr;
+            gap: 28px;
+            max-width: 580px;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .auth-forgot-page .auth-showcase-card {
+            padding: 24px 18px;
+        }
+
+        .auth-forgot-page .auth-form-inner {
+            padding: 22px 16px;
+        }
+
+        .auth-forgot-page .auth-links-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="auth-forgot-page">
+    <!-- Top Hero -->
+    <section class="auth-top-hero">
+       
+    </section>
+
+    <!-- Main Centered Card -->
+    <main class="auth-main-section">
+        <div class="auth-center-container">
+            <!-- Form Quên mật khẩu -->
+            <div class="auth-showcase-card">
+                <div class="auth-showcase-header">
+                    <h2 class="auth-showcase-title">Quên mật khẩu</h2>
+                    <p class="auth-showcase-subtitle">
+                        Nhập email bạn đã dùng để đăng ký tài khoản để nhận mã xác thực OTP.
+                    </p>
+                </div>
+
+                <div class="auth-form-inner">
+                    <form asp-action="QuenMatKhau" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="auth-label">Email đăng ký</label>
+                            <input asp-for="Email" type="email" class="auth-input"
+                                   placeholder="example@email.com"
+                                   autocomplete="email" required maxlength="100" />
+                            <span asp-validation-for="Email" class="text-danger small fw-semibold d-block mt-1"></span>
+                        </div>
+
+                        <button type="submit" class="auth-btn-submit mt-2">
+                            <i class="bi bi-envelope-check"></i>
+                            <span>Gửi mã OTP</span>
+                        </button>
+
+                        <div class="auth-links-row">
+                            <a asp-action="DatLaiMatKhau" class="auth-link-accent">
+                                <i class="bi bi-key me-1"></i>Tôi đã có mã OTP
+                            </a>
+                            <a asp-action="DangNhap" class="auth-link-muted">
+                                Về trang đăng nhập
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+              
+            </div>
+
+           
+        </div>
+    </main>
+</div>

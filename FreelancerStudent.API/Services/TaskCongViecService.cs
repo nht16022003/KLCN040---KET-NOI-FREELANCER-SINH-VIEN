@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FreelancerStudent.API.Data;
+using FreelancerStudent.API.Helper;
 using FreelancerStudent.API.DTOs.ReponseDTOs;
 using FreelancerStudent.API.DTOs.RequestDTOs;
 using FreelancerStudent.API.Models;
@@ -273,7 +274,9 @@ namespace FreelancerStudent.API.Services
                 ngayCapNhat = DateTime.Now
             };
 
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, hopDong.maHD);
             var created = await _taskRepository.ThemTaskAsync(entity);
+            await transaction.CommitAsync();
             TachMoTaVaLink(created.moTa, out string moTaSach, out string? link);
 
             return new TaskCongViec_ResponseDTO
@@ -360,7 +363,10 @@ namespace FreelancerStudent.API.Services
             task.hanHoanThanh = request.hanHoanThanh;
             task.trangThai = request.trangThai;
 
-            return await _taskRepository.CapNhatTaskAsync(task);
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, hopDong.maHD);
+            var result = await _taskRepository.CapNhatTaskAsync(task);
+            await transaction.CommitAsync();
+            return result;
         }
 
         public async Task<bool> CapNhatTrangThaiTaskAsync(int maTask, string trangThaiMoi, int maUser)
@@ -399,8 +405,11 @@ namespace FreelancerStudent.API.Services
                 throw new InvalidOperationException("Hợp đồng hiện tại không cho phép cập nhật trạng thái tiến độ.");
             }
 
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, hopDong.maHD);
             task.trangThai = trangThaiMoi;
-            return await _taskRepository.CapNhatTaskAsync(task);
+            var result = await _taskRepository.CapNhatTaskAsync(task);
+            await transaction.CommitAsync();
+            return result;
         }
 
         public async Task<bool> XoaTaskAsync(int maTask, int maUser)
@@ -434,7 +443,10 @@ namespace FreelancerStudent.API.Services
                 throw new InvalidOperationException("Hợp đồng hiện tại không cho phép xóa đầu việc tiến độ.");
             }
 
-            return await _taskRepository.XoaTaskAsync(maTask);
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, hopDong.maHD);
+            var result = await _taskRepository.XoaTaskAsync(maTask);
+            await transaction.CommitAsync();
+            return result;
         }
 
         public async Task<bool> DanhGiaGiaiDoanAsync(string maHD, int? maGiaiDoan, string trangThaiMoi, string? lyDo, int maUser)
@@ -463,6 +475,7 @@ namespace FreelancerStudent.API.Services
                 throw new UnauthorizedAccessException("Chỉ Nhà tuyển dụng của hợp đồng mới có quyền đánh giá nghiệm thu dự án.");
             }
 
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, maHD);
             var danhSachGiaiDoan = await _context.GiaiDoan_HopDongs
                 .Where(g => g.maHD == maHD)
                 .ToListAsync();
@@ -498,6 +511,7 @@ namespace FreelancerStudent.API.Services
             }
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return true;
         }
 
@@ -542,6 +556,8 @@ namespace FreelancerStudent.API.Services
                 throw new InvalidOperationException("Mốc bàn giao đã được đánh giá Đạt, không thể cập nhật lại.");
             }
 
+            await using var transaction = await HopDongLifecycle.BatDauCapNhatTienDoAsync(_context, maHD);
+
             // Reset trạng thái mốc về trạng thái chờ đánh giá / chưa đánh giá ban đầu
             gd.trangThai = "ChoDanhGia";
             
@@ -564,6 +580,7 @@ namespace FreelancerStudent.API.Services
             }
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return true;
         }
 

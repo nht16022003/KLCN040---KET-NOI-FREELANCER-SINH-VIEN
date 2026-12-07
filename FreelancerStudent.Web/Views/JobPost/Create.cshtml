@@ -419,6 +419,17 @@
         flex: 1;
     }
 
+    .money-input input[type="number"] {
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+
+    .money-input input[type="number"]::-webkit-inner-spin-button,
+    .money-input input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
     .money-unit {
         display: flex;
         align-items: center;
@@ -722,7 +733,7 @@
                         </label>
 
                         <div class="money-input">
-                            <input asp-for="thulao" type="number" min="50000" class="form-control-custom"
+                            <input asp-for="thulao" type="number" inputmode="numeric" min="50000" class="form-control-custom"
                                    placeholder="Ví dụ: 1500000" />
 
                             <span class="money-unit">

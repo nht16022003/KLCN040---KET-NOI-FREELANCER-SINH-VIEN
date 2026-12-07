@@ -112,6 +112,10 @@
                         </div>
                     </div>
 
+                    @if (fl != null)
+                    {
+                        <div class="small fw-semibold text-success mb-2">Điểm uy tín @fl.diemUyTin.ToString("0.##")</div>
+                    }
                     <p class="student-bio-text">
                         @bio
                     </p>

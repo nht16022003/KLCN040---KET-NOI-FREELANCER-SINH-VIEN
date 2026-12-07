@@ -233,11 +233,13 @@ namespace FreelancerStudent.Web.Controllers
 
             // Lấy thông tin Freelancer đầy đủ từ danh sách hoặc chi tiết (hỗ trợ cả maFreelancerStudents và maUser)
             var listResult = await _freelancerWebService.layDanhSachFreelancerStudentAsync();
-            var fl = listResult?.data?.FirstOrDefault(f => f.maFreelancerStudents == targetId || f.maUser == targetId);
+            var theoMaUser = !(maFreelancerStudent > 0 || maFreelancerStudents > 0) && maUser > 0;
+            var fl = listResult?.data?.FirstOrDefault(f => theoMaUser ? f.maUser == targetId : f.maFreelancerStudents == targetId)
+                ?? listResult?.data?.FirstOrDefault(f => !theoMaUser && f.maUser == targetId);
 
             if (fl == null)
             {
-                var flChiTietRes = await _freelancerWebService.layChiTietHoSoAsync(targetId);
+                var flChiTietRes = await _freelancerWebService.layChiTietHoSoAsync(targetId, theoMaUser);
                 var flChiTiet = flChiTietRes?.data;
                 if (flChiTiet != null)
                 {
@@ -251,6 +253,8 @@ namespace FreelancerStudent.Web.Controllers
                         tenTruong = flChiTiet.TenTruong,
                         namThu = flChiTiet.NamThu,
                         GPA = flChiTiet.GPA,
+                        diemUyTin = flChiTiet.DiemUyTin ?? 5m,
+                        soLanViPham = flChiTiet.SoLanViPham,
                         gioithieu = flChiTiet.Gioithieu,
                         kyNangCoBan = flChiTiet.KyNangCoBan,
                         danhSachKyNang = flChiTiet.DanhSachKyNang ?? new List<string>(),

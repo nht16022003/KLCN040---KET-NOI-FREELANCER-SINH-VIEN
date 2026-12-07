@@ -22,5 +22,10 @@ namespace FreelancerStudent.API.Repositories.Interfaces
 
         Task<Users> capNhatThongTinUserAsync(Users user);
 
+        Task<Users?> timUserTheoEmailKhoiPhucAsync(string normalizedEmail, CancellationToken cancellationToken);
+
+        Task<bool> capNhatMatKhauKhoiPhucAsync(int maUser, string email, string hashCu, string hashMoi,
+            CancellationToken cancellationToken);
+
     }
 }

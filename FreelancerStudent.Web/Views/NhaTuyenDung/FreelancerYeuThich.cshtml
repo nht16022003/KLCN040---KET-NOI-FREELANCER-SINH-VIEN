@@ -84,6 +84,9 @@
                                             Chưa có đánh giá
                                         </span>
                                     }
+                                    <span class="badge @(fl.diemUyTin >= 5 ? "bg-success-subtle text-success border-success-subtle" : (fl.diemUyTin >= 3 ? "bg-warning-subtle text-dark border-warning-subtle" : "bg-danger-subtle text-danger border-danger-subtle")) border px-2 py-1 ms-1">
+                                        Uy tín: @fl.diemUyTin.ToString("0.##")
+                                    </span>
                                 </div>
                                 <div>
                                     @if (fl.trangThaiNhanViec)
