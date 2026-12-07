@@ -190,6 +190,19 @@ CREATE TABLE FreelancerYeuThich
 )
 Go
 
+CREATE TABLE LuuViec_ChoFreelancer
+(
+    maLuuViec INT IDENTITY(1,1) PRIMARY KEY,
+    maFreelancerStudent INT NOT NULL,
+    maJob VARCHAR(20) NOT NULL,
+    ngayLuu DATETIME NOT NULL DEFAULT GETDATE(),
+    ghiChu NVARCHAR(255) NULL,
+    CONSTRAINT FK_LuuViec_FreelancerStudents FOREIGN KEY (maFreelancerStudent) REFERENCES FreelancerStudents(maFreelancerStudents),
+    CONSTRAINT FK_LuuViec_JobPost FOREIGN KEY (maJob) REFERENCES JobPost(maJob),
+    CONSTRAINT UQ_LuuViec_Freelancer_Job UNIQUE (maFreelancerStudent, maJob)
+)
+Go
+
 SELECT * FROM NhaTuyenDung;
 SELECT * FROM Wallet;
 
@@ -627,6 +640,7 @@ CREATE TABLE GiaoDichNapTien
         REFERENCES Wallet(maWallet)
 );
 
+
 -- 1. ROLES (Phân quyền người dùng)
 
 INSERT INTO Roles (maRole, tenRole) VALUES 
@@ -963,6 +977,144 @@ GO
 
 
 
+PRINT N'Bắt đầu kiểm tra và bổ sung danh mục kỹ năng chuẩn...';
+
+DECLARE @DanhSachKyNang TABLE (
+    tenKyNang NVARCHAR(50)
+);
+
+INSERT INTO @DanhSachKyNang (tenKyNang) VALUES
+-- ==========================================
+-- A. THIẾT KẾ ĐỒ HỌA & UI/UX
+-- ==========================================
+(N'Adobe Illustrator'),
+(N'Thiết kế logo'),
+(N'Thiết kế banner'),
+(N'Thiết kế poster'),
+(N'Bộ nhận diện thương hiệu'),
+(N'Thiết kế menu'),
+(N'CorelDRAW'),
+(N'Adobe InDesign'),
+(N'UI Design'),
+(N'UX Design'),
+(N'UI/UX Design'),
+
+-- ==========================================
+-- B. LẬP TRÌNH WEB & BACKEND
+-- ==========================================
+(N'ASP.NET Core'),
+(N'C#'),
+(N'HTML/CSS'),
+(N'JavaScript'),
+(N'TypeScript'),
+(N'ReactJS'),
+(N'Angular'),
+(N'Vue.js'),
+(N'Node.js'),
+(N'PHP'),
+(N'Laravel'),
+(N'MySQL'),
+(N'REST API'),
+
+-- ==========================================
+-- C. LẬP TRÌNH MOBILE
+-- ==========================================
+(N'Dart'),
+(N'React Native'),
+(N'Kotlin'),
+(N'Java Android'),
+(N'Swift'),
+(N'Firebase'),
+
+-- ==========================================
+-- D. DATA & TRÍ TUỆ NHÂN TẠO (AI)
+-- ==========================================
+(N'Python'),
+(N'SQL'),
+(N'Power BI'),
+(N'Data Analysis'),
+(N'Machine Learning'),
+(N'Deep Learning'),
+
+-- ==========================================
+-- E. MARKETING & NỘI DUNG (CONTENT)
+-- ==========================================
+(N'Content Writing'),
+(N'Copywriting'),
+(N'SEO'),
+(N'Digital Marketing'),
+(N'Social Media Marketing'),
+(N'Facebook Ads'),
+(N'Google Ads'),
+(N'Quản lý Fanpage'),
+(N'Biên tập nội dung'),
+
+-- ==========================================
+-- F. DỊCH THUẬT & NGÔN NGỮ
+-- ==========================================
+(N'Dịch thuật Anh - Việt'),
+(N'Dịch thuật Việt - Anh'),
+(N'Tiếng Anh'),
+(N'Tiếng Trung'),
+(N'Viết nội dung tiếng Anh'),
+
+-- ==========================================
+-- G. VIDEO, HÌNH ẢNH & ĐA PHƯƠNG TIỆN
+-- ==========================================
+(N'Adobe Premiere Pro'),
+(N'Adobe After Effects'),
+(N'CapCut'),
+(N'Video Editing'),
+(N'Motion Graphics'),
+(N'Chụp ảnh sản phẩm'),
+(N'Chỉnh sửa ảnh'),
+
+-- ==========================================
+-- H. VĂN PHÒNG & NGHIỆP VỤ
+-- ==========================================
+(N'Microsoft Word'),
+(N'Microsoft Excel'),
+(N'Microsoft PowerPoint'),
+(N'Nhập liệu'),
+(N'Kiểm thử phần mềm'),
+(N'Phân tích nghiệp vụ (BA)');
+
+-- Số lượng kỹ năng trước khi chèn
+DECLARE @SoLuongTruoc INT;
+SELECT @SoLuongTruoc = COUNT(*) FROM KyNang;
+
+-- Thực hiện chèn an toàn các kỹ năng chưa tồn tại
+INSERT INTO KyNang (tenKyNang)
+SELECT LTRIM(RTRIM(src.tenKyNang))
+FROM @DanhSachKyNang src
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM KyNang k 
+    WHERE LOWER(LTRIM(RTRIM(k.tenKyNang))) = LOWER(LTRIM(RTRIM(src.tenKyNang)))
+);
+
+-- Số lượng kỹ năng sau khi chèn
+DECLARE @SoLuongSau INT;
+SELECT @SoLuongSau = COUNT(*) FROM KyNang;
+
+PRINT N'===========================================================';
+PRINT N'Số kỹ năng ban đầu: ' + CAST(@SoLuongTruoc AS NVARCHAR(10));
+PRINT N'Số kỹ năng được bổ sung mới: ' + CAST((@SoLuongSau - @SoLuongTruoc) AS NVARCHAR(10));
+PRINT N'Tổng số kỹ năng hiện có trong CSDL: ' + CAST(@SoLuongSau AS NVARCHAR(10));
+PRINT N'Bổ sung danh mục kỹ năng hoàn tất an toàn!';
+PRINT N'===========================================================';
+GO
+
+-- Truy vấn kiểm tra danh mục kỹ năng
+SELECT maKyNang, tenKyNang 
+FROM KyNang 
+ORDER BY maKyNang ASC;
+GO
+
+
+
+
+
 SELECT * FROM Roles;
 SELECT * FROM Users;
 SELECT * FROM Admin;
@@ -970,6 +1122,7 @@ SELECT * FROM LichSu_XuLyTaiKhoan;
 SELECT * FROM MinhChung_FreelancerStudents;
 SELECT * FROM ChuyenNganh;
 SELECT * FROM FreelancerStudents;
+SELECT * FROM KyNang;
 
 SELECT * FROM BaiDangTimViec_FreelancerStudent;
 SELECT * FROM FreelancerStudent_KyNang;
@@ -1002,11 +1155,66 @@ SELECT * FROM GiaiDoan_HopDong;
 SELECT * FROM Task_CongViec;
 SELECT * FROM GiaoDichNapTien;
 
+SELECT
+    TABLE_SCHEMA AS SchemaName,
+    TABLE_NAME AS TableName,
+    COLUMN_NAME AS ColumnName,
+    DATA_TYPE AS DataType
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE COLUMN_NAME = 'soLuotDanhGia';
+
+-- 1. Bổ sung cột điều khoản hợp đồng nếu chưa có
+IF COL_LENGTH('dbo.HopDong', 'dieuKhoan') IS NULL
+BEGIN
+    ALTER TABLE dbo.HopDong
+    ADD dieuKhoan NVARCHAR(MAX) NULL;
+END;
+GO
+
+-- 2. Tạo index ngăn hợp đồng đang hoạt động bị trùng
+-- Hợp đồng DaHuy vẫn được giữ trong lịch sử
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'UX_HopDong_MaJob_Active'
+      AND object_id = OBJECT_ID('dbo.HopDong')
+)
+BEGIN
+    CREATE UNIQUE INDEX UX_HopDong_MaJob_Active
+    ON dbo.HopDong(maJob)
+    WHERE trangThai <> 'DaHuy';
+END;
+GO
 
 
 
-SELECT * FROM JobPost T, UngTuyen J
-WHERE T.maJob = J.maJob
+CREATE TABLE YeuCauChinhSua (
+    maYeuCauChinhSua INT IDENTITY(1,1) PRIMARY KEY,
+    maBanGiao INT NOT NULL,
+    noiDungYeuCau NVARCHAR(MAX) NOT NULL,
+    trangThai NVARCHAR(30) NOT NULL
+        DEFAULT 'ChoChinhSua',
+    ngayYeuCau DATETIME2 NOT NULL
+        DEFAULT SYSDATETIME(),
+    ngayHoanThanh DATETIME2 NULL,
+    CONSTRAINT FK_YeuCauChinhSua_BanGiao
+        FOREIGN KEY (maBanGiao)
+        REFERENCES BanGiao_SanPham(maBanGiao),
+    CONSTRAINT CK_YeuCauChinhSua_TrangThai
+        CHECK (trangThai IN (
+            'ChoChinhSua',
+            'DaNopLai',
+            'DaNghiemThu'
+        ))
+);
+
+SELECT DB_NAME() AS DatabaseHienTai;
+SELECT
+    TABLE_SCHEMA,
+    TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = 'BanGiao_SanPham';
+
 
 
 DROP TABLE Task_CongViec;
@@ -1031,6 +1239,7 @@ DROP TABLE HopDong;
 
 DROP TABLE UngThue;
 DROP TABLE UngTuyen;
+DROP TABLE LuuViec_ChoFreelancer;
 DROP TABLE JobPost;
 
 DROP TABLE DuAn_Trong_Portfolio;

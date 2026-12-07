@@ -7,12 +7,15 @@ namespace FreelancerStudent.API.Services.Interfaces
     public interface IJobPostService
     {
         //Lấy danh sách JobPost
-        Task<List<JobPost_ReponseDTO>> layDanhSachJobPostAsync();
+        Task<List<JobPost_ReponseDTO>> layDanhSachJobPostAsync(int? maUser = null);
 
         //XS
-        Task<JobPostDetail_ReponsesDTO?> layChiTietJobPostAsync(string maJob);
+        Task<JobPostDetail_ReponsesDTO?> layChiTietJobPostAsync(string maJob, int? maUser = null);
 
         Task<JobPost_ReponseDTO> taoJobPostAsync(JobPost_RequestDTO request);
+
+        // Lấy mức phí đăng bài hiện tại từ cấu hình
+        Task<decimal> layPhiDangBaiHienTaiAsync();
 
 
         //Tuấn
@@ -30,5 +33,8 @@ namespace FreelancerStudent.API.Services.Interfaces
 
         //Tuấn
         Task<bool> capNhatJobPostAsync(JobPost_RequestDTO reqeuest);
+
+        // Gợi ý việc làm phù hợp theo kỹ năng của Freelancer
+        Task<List<JobPost_ReponseDTO>> layDanhSachJobGoiYChoUserAsync(int maUser);
     }
 }

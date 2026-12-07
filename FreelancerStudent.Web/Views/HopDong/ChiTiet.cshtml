@@ -42,23 +42,6 @@
         </ol>
     </nav>
 
-    @if (Model.LaNhaTuyenDungCuaHopDong && Model.trangThai is not ("DaHuy" or "DaHuyHoanTien"))
-    {
-        <details class="card mb-3"><summary class="card-header fw-semibold text-danger">Báo cáo vi phạm hợp đồng</summary><div class="card-body">
-            <form asp-controller="BaoCaoViPham" asp-action="Tao" method="post" enctype="multipart/form-data">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="MaHD" value="@Model.maHD" />
-                <div class="row g-3">
-                    <div class="col-md-5"><label class="form-label">Loại vi phạm</label><select class="form-select" name="LoaiViPham" required><option value="">Chọn loại vi phạm</option><option>Không đảm bảo tiến độ</option><option>Không thực hiện công việc</option><option>Sản phẩm không đúng thỏa thuận</option><option>Vi phạm điều khoản hợp đồng</option><option>Khác</option></select></div>
-                    <div class="col-md-4"><label class="form-label">Thời gian xảy ra</label><input class="form-control" type="datetime-local" name="ThoiGianViPham" /></div>
-                    <div class="col-12"><label class="form-label">Mô tả sự việc</label><textarea class="form-control" name="MoTa" required maxlength="2000" rows="3"></textarea></div>
-                    <div class="col-12"><label class="form-label">Tệp minh chứng (tối đa 5 tệp, mỗi tệp 20 MB)</label><input class="form-control" type="file" name="TepMinhChungs" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z" /></div>
-                    <div class="col-12"><button class="btn btn-danger" type="submit">Gửi báo cáo vi phạm</button><a asp-controller="BaoCaoViPham" asp-action="Index" class="btn btn-link">Xem báo cáo đã gửi</a></div>
-                </div>
-            </form>
-        </div></details>
-    }
-
     <!-- ================= KHU VỰC THÔNG BÁO TẬP TRUNG (TOP-LEFT) ================= -->
     <div class="contract-notifications mb-4" style="max-width: 980px;">
         <!-- Thông báo Thành công từ TempData -->
@@ -1720,6 +1703,12 @@
                 const modalElement = container.querySelector('.modal');
                 if (!modalElement) throw new Error('Biểu mẫu đánh giá không hợp lệ.');
                 if (maDanhGia) modalElement.dataset.maDanhGia = maDanhGia;
+
+                const form = modalElement.querySelector('form');
+                if (form) {
+                    capNhatDanhGiaTongThe(form);
+                }
+
                 bootstrap.Modal.getOrCreateInstance(modalElement).show();
             } catch (error) {
                 alert(error.message || 'Không thể tải biểu mẫu đánh giá.');
@@ -1729,15 +1718,33 @@
         async function guiDanhGia(form, event) {
             event.preventDefault();
             const modalElement = form.closest('.modal');
-            const tongSao = Number(form.querySelector('[name="soSaoTongThe"]').value);
-            if (!tongSao) {
+            
+            capNhatDanhGiaTongThe(form);
+
+            const fields = [
+                'soSaoChatLuong',
+                'soSaoDungHan',
+                'soSaoGiaoTiep'
+            ];
+
+            const valid = fields.every(name => {
+                const value = Number(form.querySelector(`[name="${name}"]`)?.value);
+                return value >= 1 && value <= 5;
+            });
+
+            if (!valid) {
                 const message = form.querySelector('[data-review-message]');
                 if (message) {
-                    message.textContent = 'Vui lòng chọn số sao đánh giá tổng thể.';
+                    message.textContent = 'Vui lòng đánh giá đầy đủ 3 tiêu chí.';
                     message.classList.remove('d-none');
                 }
                 return;
             }
+
+            const tongSao = Number(
+                form.querySelector('[name="soSaoTongThe"]').value
+            );
+
             const payload = {
                 maHD: form.querySelector('[name="maHD"]').value,
                 soSaoTongThe: tongSao,
@@ -1767,7 +1774,54 @@
             }
         }
 
+
+        function capNhatDanhGiaTongThe(form) {
+            const fields = [
+                'soSaoChatLuong',
+                'soSaoDungHan',
+                'soSaoGiaoTiep'
+            ];
+
+            const values = fields.map(name =>
+                Number(form.querySelector(`[name="${name}"]`)?.value || 0)
+            );
+
+            const valid = values.every(value => value >= 1 && value <= 5);
+
+            const tongSao = valid
+                ? Math.round(values.reduce((sum, value) => sum + value, 0) / 3)
+                : 0;
+
+            const input = form.querySelector('[name="soSaoTongThe"]');
+            if (!input) return;
+
+            input.value = tongSao || '';
+
+            form.querySelectorAll(
+                '[data-rating-group="soSaoTongThe"][data-rating-value]'
+            ).forEach(button => {
+                const star = Number(button.dataset.ratingValue);
+
+                button.classList.toggle('text-warning', star <= tongSao);
+                button.classList.toggle('text-secondary', star > tongSao);
+
+                const span = button.querySelector('.star-char');
+                if (span) span.textContent = star <= tongSao ? '★' : '☆';
+            });
+
+            const label = form.querySelector(
+                '[data-rating-label="soSaoTongThe"]'
+            );
+
+            if (label) {
+                label.textContent = valid
+                    ? `${tongSao} trên 5 (tự động)`
+                    : 'Vui lòng chọn đủ 3 tiêu chí';
+            }
+        }
+
         document.addEventListener('click', event => {
+            
             const starButton = event.target.closest('[data-rating-group][data-rating-value]');
             if (starButton) {
                 const form = starButton.closest('form');
@@ -1796,6 +1850,7 @@
 
                 const label = form.querySelector(`[data-rating-label="${groupName}"]`);
                 if (label) label.textContent = `${selectedValue} trên 5`;
+                capNhatDanhGiaTongThe(form);
                 return;
             }
 
@@ -1820,6 +1875,7 @@
                         starSpan.textContent = '☆';
                     }
                 });
+                capNhatDanhGiaTongThe(form);
             }
         });
 

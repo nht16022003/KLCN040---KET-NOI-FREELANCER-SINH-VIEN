@@ -19,5 +19,11 @@ namespace FreelancerStudent.API.Services.Interfaces
             string maGiaoDich
         );
         Task xuLyWebhookSePayAsync(string maGiaoDich, decimal soTien, string maGiaoDichNganHang);
+
+        // Xác nhận nạp tiền mô phỏng (dành cho Demo và kiểm thử)
+        Task<GiaoDichNapTien_ReponseDTO> xacNhanNapTienMoPhongAsync(string maGiaoDich, int maUser);
+
+        // Cập nhật đường dẫn ảnh biên lai minh chứng
+        Task<bool> capNhatAnhBienLaiAsync(string maGiaoDich, string anhBienLaiUrl);
     }
 }

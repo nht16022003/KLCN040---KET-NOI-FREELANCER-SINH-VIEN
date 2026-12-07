@@ -20,7 +20,7 @@
         --ntd-text-body: #334155;
         --ntd-text-muted: #64748B;
         --ntd-border-light: #E2E8F0;
-        font-family: var(--font-sans);
+        font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
         color: var(--ntd-text-dark);
         background-color: #F4F8F5;
         min-height: 100vh;
@@ -74,7 +74,7 @@
         align-items: center;
         gap: 8px;
         background: rgba(74, 222, 128, 0.14);
-        color: #FFFFFF;
+        color: #A7F3D0;
         border: 1px solid rgba(167, 243, 208, 0.28);
         border-radius: 8px !important;
         padding: 6px 14px;
@@ -99,7 +99,7 @@
         color: #FFFFFF;
         line-height: 1.18;
         letter-spacing: -0.02em;
-        max-width: none;
+        max-width: 760px;
         margin-bottom: 14px;
     }
 
@@ -107,8 +107,7 @@
         font-size: 1.02rem;
         color: rgba(234, 245, 238, 0.84);
         line-height: 1.6;
-        max-width: none;
-        width: 100%;
+        max-width: 700px;
         margin-bottom: 26px;
     }
 
@@ -442,7 +441,7 @@
         width: 100%;
         padding: 10px 16px;
         background: rgba(43, 122, 75, 0.28);
-        color: #FFFFFF !important;
+        color: #A7F3D0 !important;
         border: 1px solid rgba(74, 222, 128, 0.32);
         border-radius: 10px !important;
         font-size: 0.84rem;
@@ -466,12 +465,8 @@
     }
 
     .ntd-dashboard-root .ntd-hero-dot {
-        flex: 0 0 8px;
         width: 8px;
-        height: 8px !important;
-        min-width: 8px;
-        min-height: 8px !important;
-        aspect-ratio: 1;
+        height: 8px;
         border-radius: 50% !important;
         background: rgba(255, 255, 255, 0.26);
         border: none;
@@ -481,10 +476,8 @@
     }
 
     .ntd-dashboard-root .ntd-hero-dot.active {
-        width: 8px;
-        height: 8px !important;
-        min-height: 8px !important;
-        border-radius: 50% !important;
+        width: 24px;
+        border-radius: 99px !important;
         background: #FFFFFF;
     }
 
@@ -690,7 +683,7 @@
                     <h1 class="ntd-hero-title">Trung tâm điều khiển Nhà tuyển dụng</h1>
 
                     <p class="ntd-hero-desc">
-                        Đăng tin tuyển dụng, xem hồ sơ ứng viên, theo dõi hợp đồng và quản lý khoản ký quỹ.
+                        Quản lý toàn diện các bài đăng tuyển, tiếp nhận hồ sơ ứng viên sinh viên, theo dõi hợp đồng và thanh toán ký quỹ.
                     </p>
 
                     <div class="ntd-hero-controls-row">
@@ -800,7 +793,7 @@
                                 <div class="ntd-mini-ui-window">
                                     <div class="ntd-mini-ui-row">
                                         <span class="ntd-mini-ui-title">Đơn ứng tuyển sinh viên</span>
-                                        <span class="ntd-mini-ui-pill">Đang xét duyệt</span>
+                                        <span class="ntd-mini-ui-pill">Xét duyệt nhanh</span>
                                     </div>
                                     <div class="ntd-mini-ui-sub mb-2">Đối chiếu GPA, kỹ năng &amp; chi phí đề xuất</div>
                                     <div class="ntd-mini-ui-bar">
@@ -831,7 +824,7 @@
                                 <div class="ntd-mini-ui-window">
                                     <div class="ntd-mini-ui-row">
                                         <span class="ntd-mini-ui-title">Hợp đồng &amp; Bàn giao</span>
-                                        <span class="ntd-mini-ui-pill">Có hợp đồng</span>
+                                        <span class="ntd-mini-ui-pill">Bảo vệ 2 chiều</span>
                                     </div>
                                     <div class="ntd-mini-ui-sub mb-2">Kiểm tra sản phẩm &amp; nghiệm thu trực tuyến</div>
                                     <div class="ntd-mini-ui-bar">
@@ -895,7 +888,7 @@
                                         <span class="ntd-mini-ui-title">Danh sách Ứng viên lưu</span>
                                         <span class="ntd-mini-ui-pill">Hợp tác dài hạn</span>
                                     </div>
-                                    <div class="ntd-mini-ui-sub mb-2">Mở hồ sơ sinh viên bạn đã lưu</div>
+                                    <div class="ntd-mini-ui-sub mb-2">Truy cập nhanh hồ sơ sinh viên chất lượng cao</div>
                                     <div class="ntd-mini-ui-bar">
                                         <div class="ntd-mini-ui-bar-fill" style="width: 80%;"></div>
                                     </div>
@@ -905,7 +898,7 @@
                                 <div>
                                     <h3 class="ntd-card-fn-title">Freelancer đã lưu</h3>
                                     <p class="ntd-card-fn-desc">
-                                        Danh sách hồ sơ sinh viên bạn đã lưu để xem lại hoặc liên hệ.
+                                        Danh sách những sinh viên tài năng bạn đã đánh dấu quan tâm để hợp tác lâu dài.
                                     </p>
                                 </div>
                                 <a asp-controller="NhaTuyenDung" asp-action="FreelancerYeuThich" class="ntd-card-fn-btn">
@@ -924,9 +917,9 @@
                                 <div class="ntd-mini-ui-window">
                                     <div class="ntd-mini-ui-row">
                                         <span class="ntd-mini-ui-title">Ví Ký quỹ Escrow</span>
-                                        <span class="ntd-mini-ui-pill">Đã ký quỹ</span>
+                                        <span class="ntd-mini-ui-pill">An toàn 100%</span>
                                     </div>
-                                    <div class="ntd-mini-ui-sub mb-2">Nạp khoản ký quỹ và xem lịch sử giao dịch</div>
+                                    <div class="ntd-mini-ui-sub mb-2">Nạp quỹ bảo đảm &amp; đối soát giao dịch minh bạch</div>
                                     <div class="ntd-mini-ui-bar">
                                         <div class="ntd-mini-ui-bar-fill" style="width: 88%;"></div>
                                     </div>
@@ -936,7 +929,7 @@
                                 <div>
                                     <h3 class="ntd-card-fn-title">Ví và Ký quỹ dự án</h3>
                                     <p class="ntd-card-fn-desc">
-                                        Nạp số dư ví để ký quỹ cho hợp đồng và xem các khoản thu, chi.
+                                        Nạp số dư ký quỹ để tạo hợp đồng bảo đảm, tra cứu lịch sử giao dịch minh bạch.
                                     </p>
                                 </div>
                                 <a asp-controller="Wallet" asp-action="Index" class="ntd-card-fn-btn">
@@ -957,7 +950,7 @@
                                         <span class="ntd-mini-ui-title">Thương hiệu Tuyển dụng</span>
                                         <span class="ntd-mini-ui-pill">Đã xác thực</span>
                                     </div>
-                                    <div class="ntd-mini-ui-sub mb-2">Tên công ty · Lĩnh vực · Thông tin hồ sơ</div>
+                                    <div class="ntd-mini-ui-sub mb-2">Thông tin công ty, lĩnh vực &amp; uy tín doanh nghiệp</div>
                                     <div class="ntd-mini-ui-bar">
                                         <div class="ntd-mini-ui-bar-fill" style="width: 92%;"></div>
                                     </div>
@@ -1201,9 +1194,9 @@
                                 <div class="ntd-mini-ui-window">
                                     <div class="ntd-mini-ui-row">
                                         <span class="ntd-mini-ui-title">Danh sách Việc đã lưu</span>
-                                        <span class="ntd-mini-ui-pill">Tin đã lưu</span>
+                                        <span class="ntd-mini-ui-pill">Dự án tiềm năng</span>
                                     </div>
-                                    <div class="ntd-mini-ui-sub mb-2">Lưu tin để xem lại và gửi hồ sơ ứng tuyển</div>
+                                    <div class="ntd-mini-ui-sub mb-2">Lưu trữ các dự án tiềm năng để ứng tuyển nhanh</div>
                                     <div class="ntd-mini-ui-bar">
                                         <div class="ntd-mini-ui-bar-fill" style="width: 80%;"></div>
                                     </div>
@@ -1275,7 +1268,7 @@
                                 <div>
                                     <h3 class="ntd-card-fn-title">Hồ sơ &amp; Portfolio cá nhân</h3>
                                     <p class="ntd-card-fn-desc">
-                                        Thêm trường học, kỹ năng và dự án đã thực hiện để Nhà tuyển dụng xem xét hồ sơ.
+                                        Hoàn thiện thông tin học vấn, kỹ năng chuyên môn và các dự án đã làm để gây ấn tượng với NTD.
                                     </p>
                                 </div>
                                 <a asp-controller="FreelancerStudent" asp-action="HoSo" class="ntd-card-fn-btn">
@@ -1368,7 +1361,7 @@
                                             @tenHienThi
                                         </h6>
                                         <span class="badge px-2 py-1"
-                                              style="font-size: 0.72rem; background: rgba(74, 222, 128, 0.22); color: #FFFFFF; border: 1px solid rgba(167, 243, 208, 0.35); border-radius: 6px !important;">
+                                              style="font-size: 0.72rem; background: rgba(74, 222, 128, 0.22); color: #A7F3D0; border: 1px solid rgba(167, 243, 208, 0.35); border-radius: 6px !important;">
                                             @(string.IsNullOrEmpty(ntd.linhvuc) ? "Đa ngành" : ntd.linhvuc)
                                         </span>
                                     </div>
@@ -1428,7 +1421,7 @@
                     <div>
                         <span class="ntd-section-badge">Chuẩn hóa Hợp tác</span>
                         <h2 class="ntd-workflow-title">Quy trình làm việc chuẩn cho Nhà tuyển dụng</h2>
-                        <p class="ntd-workflow-sub">Đăng việc, chọn ứng viên, ký hợp đồng và nghiệm thu sản phẩm theo từng bước.</p>
+                        <p class="ntd-workflow-sub">4 bước khép kín bảo đảm tiến độ dự án và an toàn thanh toán cho cả hai bên</p>
                     </div>
                     <a asp-controller="JobPost" asp-action="Create" class="btn-search-main">
                         + Đăng tin tuyển dụng mới
@@ -1461,7 +1454,7 @@
                             <span class="ntd-step-number-badge">Bước 03</span>
                             <h3 class="ntd-step-heading">3. Ký hợp đồng &amp; Ký quỹ</h3>
                             <p class="ntd-step-desc">
-                                Hai bên ký hợp đồng điện tử; Nhà tuyển dụng nộp khoản ký quỹ theo giá trị và điều khoản hợp đồng.
+                                Ký hợp đồng điện tử và ký quỹ an toàn 100% thù lao để Freelancer yên tâm triển khai.
                             </p>
                         </div>
                     </div>
@@ -1485,7 +1478,7 @@
                     <div>
                         <span class="ntd-section-badge">Chuẩn hóa Nghề nghiệp</span>
                         <h2 class="ntd-workflow-title">Quy trình nhận việc chuẩn cho Sinh viên Freelancer</h2>
-                        <p class="ntd-workflow-sub">Tìm việc, gửi đề xuất, ký hợp đồng và bàn giao sản phẩm theo từng bước.</p>
+                        <p class="ntd-workflow-sub">4 bước an toàn giúp sinh viên tích lũy kinh nghiệm thực tế và bảo đảm 100% quyền lợi thù lao</p>
                     </div>
                     <a asp-controller="FreelancerStudent" asp-action="DangTinTimViec" class="btn-search-main">
                         + Đăng bài tìm việc ngay
@@ -1498,7 +1491,7 @@
                             <span class="ntd-step-number-badge">Bước 01</span>
                             <h3 class="ntd-step-heading">1. Hoàn thiện Hồ sơ &amp; Portfolio</h3>
                             <p class="ntd-step-desc">
-                                Thêm kỹ năng, GPA, dự án đã thực hiện và minh chứng sinh viên để Nhà tuyển dụng tham khảo.
+                                Cập nhật kỹ năng chuyên môn, điểm GPA, dự án thực tế và xác thực minh chứng sinh viên để tăng uy tín.
                             </p>
                         </div>
                     </div>

@@ -5,8 +5,9 @@
 @using Microsoft.AspNetCore.Http
 @{
     var role = Context.Session.GetString("tenRole");
-    var userName = Context.Session.GetString("hovaten") ?? "Tài khoản";
-    var userRoleTitle = Context.Session.GetString("tenRole") ?? "";
+    var userName = Context.Session.GetString("hovaten") ?? (role == "NhaTuyenDung" ? "tuan_depzai" : "Son_ko_thogminh");
+    var userRoleTitle = Context.Session.GetString("tenRole") ?? (role == "NhaTuyenDung" ? "Nhà tuyển dụng" :
+"Freelancer Student");
     var userAvatar = Context.Session.GetString("UserAvatar");
     if (string.IsNullOrWhiteSpace(userAvatar))
     {
@@ -17,7 +18,6 @@
     decimal soDuKhaDung = 0;
     int soThongBaoChuaDoc = 0;
     int soTinNhanChuaDoc = 0;
-    List<FreelancerStudent.Web.ViewModels.ThongBaoViewModel> danhSachThongBaoHeader = new();
 
     var maUser = Context.Session.GetInt32("maUser");
 
@@ -36,12 +36,6 @@
             if (ketQuaTB.success)
             {
                 soThongBaoChuaDoc = ketQuaTB.data;
-            }
-
-            var danhSachTB = await ThongBaoWebService.LayDanhSachAsync(maUser.Value, 1);
-            if (danhSachTB.success && danhSachTB.data?.danhSach != null)
-            {
-                danhSachThongBaoHeader = danhSachTB.data.danhSach;
             }
         }
         catch {}
@@ -64,18 +58,19 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FreelancerStudent</title>
+    <title>@ViewData["Title"] - Freelancer Students</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Caveat:wght@600;700&display=swap"
+    rel="stylesheet">
 
     <!-- Bootstrap 5 & Bootstrap Icons -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" />
-    @await RenderSectionAsync("Styles", required: false)
 
     <style>
             :root {
@@ -125,8 +120,18 @@
                 box-sizing: border-box;
             }
 
+            i.bi,
+            i.fa,
+            i.fas,
+            i.far,
+            i.fab,
+            [class^="bi-"],
+            [class*=" bi-"] {
+                display: none !important;
+            }
+
             body {
-                font-family: var(--font-sans);
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
                 background-color: var(--body-bg);
                 color: var(--text-dark);
                 min-height: 100vh;
@@ -212,17 +217,17 @@
             .portal-header {
                 background: #FFFFFF;
                 border-bottom: 1px solid #E5ECE7;
-                padding: 8px 0;
+                padding: 12px 0;
             }
 
             .search-pill-btn {
-                background-color: #FFFFFF;
-                border: 0;
+                background-color: #DDEAE1;
+                border: 1px solid #C4D9CD;
                 border-radius: 0;
                 padding: 6px 14px;
                 font-size: 0.86rem;
                 font-weight: 600;
-                color: #0F172A;
+                color: #26593D;
                 display: inline-flex;
                 align-items: center;
                 gap: 8px;
@@ -232,8 +237,8 @@
             }
 
             .search-pill-btn:hover {
-                background-color: #F8FAFC;
-                color: #0F172A;
+                background-color: #CFE2D4;
+                color: #1A442D;
             }
 
             .portal-nav-link {
@@ -257,65 +262,6 @@
             .portal-nav-link:hover {
                 color: var(--primary-green);
                 background-color: #F8FAF9;
-            }
-
-            .notification-dropdown {
-                width: min(360px, calc(100vw - 24px));
-                padding: 0;
-                white-space: normal;
-            }
-
-            .notification-dropdown-list {
-                max-height: 360px;
-                overflow-y: auto;
-            }
-
-            .notification-dropdown-item {
-                display: block;
-                padding: 12px 16px;
-                white-space: normal;
-                border-bottom: 1px solid #E5ECE7;
-            }
-
-            .notification-dropdown-item strong,
-            .notification-dropdown-item span,
-            .notification-dropdown-item time {
-                display: block;
-            }
-
-            .notification-dropdown-item strong,
-            .notification-dropdown-item span {
-                font-size: 1rem;
-            }
-
-            .notification-dropdown-item span {
-                color: #475569;
-                overflow-wrap: anywhere;
-            }
-
-            .notification-dropdown-item time {
-                margin-top: 4px;
-                color: #64748B;
-                font-size: 0.875rem;
-            }
-
-            .notification-dropdown-item.notification-unread {
-                background-color: #F0F7F2;
-            }
-
-            .notification-see-all {
-                display: inline-flex;
-                min-height: 44px;
-                align-items: center;
-                justify-content: center;
-                color: var(--primary-green);
-                font-size: 1rem;
-                font-weight: 700;
-                text-decoration: none;
-            }
-
-            .notification-see-all:hover {
-                text-decoration: underline;
             }
 
             .portal-icon-btn {
@@ -364,16 +310,9 @@
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                grid-column: 1 / -1;
-                grid-row: 1;
                 text-decoration: none;
-                padding: 2px 28px 2px 6px;
+                padding: 2px 6px;
                 border-radius: 0;
-                border: 0;
-                background: transparent;
-                color: inherit;
-                font: inherit;
-                cursor: pointer;
                 transition: background 0.2s;
             }
 
@@ -408,157 +347,40 @@
                 font-weight: 500;
             }
 
-            .balance-visibility-toggle {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                min-height: 32px;
-                padding: 2px 0;
-                border: 0;
-                background: transparent;
-                color: #1B5E36;
-                font: inherit;
-                text-align: left;
-                cursor: pointer;
-            }
-
-            .balance-visibility-toggle i {
-                font-size: 1rem;
-                color: #1B5E36;
-            }
-
-            .portal-user-profile-wrapper {
-                position: relative;
-                display: grid;
-                grid-template-columns: max-content 44px;
-                align-items: center;
-            }
-
-            .portal-user-profile-card {
-                grid-column: 1;
-                grid-row: 1;
-                display: grid;
-                grid-template-columns: 38px max-content;
-                grid-template-rows: auto auto;
-                align-items: center;
-                column-gap: 10px;
-                padding: 2px 6px;
-                background: #FFFFFF;
-            }
-
-            .portal-user-identity {
-                display: contents;
-            }
-
-            .portal-user-identity .portal-user-avatar {
-                grid-column: 1;
-                grid-row: 1 / 3;
-                align-self: center;
-                justify-self: center;
-            }
-
-            .portal-user-identity .portal-user-info {
-                grid-column: 2;
-                grid-row: 1;
-                transform: translateY(3px);
-            }
-
-            .portal-profile-menu-toggle {
-                grid-column: 2;
-                grid-row: 1;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                min-width: 44px;
-                min-height: 44px;
-                padding: 0;
-                border: 0;
-                background: transparent;
-                color: #0F172A;
-                cursor: pointer;
-            }
-
-            .portal-profile-menu-toggle.dropdown-toggle::after {
-                margin-left: 0;
-            }
-
-            .portal-profile-menu-toggle:focus-visible {
-                outline: 2px solid #2B7A4B;
-                outline-offset: 2px;
-            }
-
-            .portal-user-balance {
-                display: inline-flex;
-                align-items: center;
-                white-space: nowrap;
-            }
-
-            .portal-user-balance-toggle {
-                min-width: 44px;
-                min-height: 32px;
-                justify-content: flex-start;
-                padding-left: 4px;
-            }
-
-            .portal-user-balance-row {
-                display: flex;
-                align-items: center;
-                gap: 2px;
-                grid-column: 2;
-                grid-row: 2;
-                margin-top: -6px;
-            }
-
-            .balance-visibility-toggle:focus-visible {
-                outline: 2px solid #2B7A4B;
-                outline-offset: 2px;
-            }
-
             /* ============================================================ */
-            /* GROUPED PROFILE NAVIGATION                                  */
+            /* SUBNAVBAR DÀNH CHO ROLE PORTALS                              */
             /* ============================================================ */
-            .portal-profile-dropdown {
-                width: max-content;
-                min-width: 20rem;
-                max-width: calc(100vw - 1rem);
-                max-height: min(70vh, 640px);
-                overflow-y: auto;
-                overflow-x: auto;
+            .portal-subnav {
+                background-color: #064321e4;
+                border-bottom: 1px solid #DFECE3;
+                padding: 8px 0;
             }
 
-            .portal-profile-dropdown .dropdown-item:active {
-                color: #0F172A;
-                background-color: #F1F5F9;
+            .subnav-link-active {
+                background-color: #1E6E38;
+                color: #FFFFFF !important;
+                font-weight: 700;
+                font-size: 0.85rem;
+                padding: 6px 18px;
+                border-radius: 0;
+                text-decoration: none;
+                display: inline-block;
             }
 
-            .portal-profile-dropdown details > summary {
-                cursor: pointer;
-                list-style: none;
-                white-space: nowrap;
+            .subnav-link {
+                color: #ffffffff;
+                font-weight: 600;
+                font-size: 0.86rem;
+                padding: 6px 14px;
+                text-decoration: none;
+                display: inline-block;
+                transition: all 0.2s ease;
+                border-radius: 0;
             }
 
-            .portal-profile-dropdown details > summary::-webkit-details-marker {
-                display: none;
-            }
-
-            .portal-profile-dropdown details > summary::after {
-                content: "▾";
-                float: right;
-                margin-left: 1rem;
-            }
-
-            .portal-profile-dropdown details[open] > summary::after {
-                content: "▴";
-            }
-
-            .portal-profile-submenu {
-                list-style: none;
-                margin: 0;
-                padding-left: 0.75rem;
-            }
-
-            .portal-profile-submenu .dropdown-item {
-                white-space: nowrap;
+            .subnav-link:hover {
+                color: #1E6E38;
+                background-color: rgba(30, 110, 56, 0.08);
             }
 
             /* ============================================================ */
@@ -642,7 +464,7 @@
 
             .doodle-badge,
             .doodle-text-badge {
-                font-family: var(--font-sans);
+                font-family: 'Caveat', cursive;
                 color: var(--primary-green-dark);
                 font-size: 1.65rem;
                 font-weight: 700;
@@ -805,7 +627,7 @@
             }
 
             .link-forgot:hover {
-                text-decoration: none;
+                text-decoration: underline;
             }
 
             .btn-submit-auth {
@@ -842,7 +664,7 @@
             }
 
             .auth-footer-text a:hover {
-                text-decoration: none;
+                text-decoration: underline;
             }
 
             .admin-login-box {
@@ -899,12 +721,10 @@
                 font-size: 1.15rem;
                 margin-right: 14px;
                 transition: color 0.2s;
-                text-decoration: none;
             }
 
             .footer-social-links a:hover {
                 color: var(--primary-green);
-                text-decoration: none;
             }
 
             .footer-heading {
@@ -926,18 +746,13 @@
 
             .footer-links a {
                 color: #64748B;
+                text-decoration: none;
                 font-size: 0.88rem;
                 transition: color 0.2s;
-                text-decoration: none;
             }
 
             .footer-links a:hover {
                 color: var(--primary-green);
-                text-decoration: none;
-            }
-
-            .main-footer a {
-                text-decoration: none !important;
             }
 
             .subscribe-form {
@@ -959,15 +774,11 @@
                 height: 42px;
                 border-radius: 0;
                 background: var(--primary-green);
-                color: #94A3B8;
+                color: #FFFFFF;
                 border: none;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-            }
-
-            .subscribe-btn i {
-                color: #FFFFFF;
             }
 
             .subscribe-btn:hover {
@@ -979,7 +790,7 @@
                 padding-top: 20px;
                 border-top: 1px solid #F1F5F9;
                 font-size: 0.82rem;
-                color: #FFFFFF;
+                color: #94A3B8;
             }
     </style>
 </head>
@@ -1005,41 +816,30 @@
                             <span>Khám phá Freelancer</span>
                         </a>
 
+                        <!-- Navigation chính -->
+                        <nav class="d-none d-md-flex align-items-center gap-2">
+                            <a href="/JobPost/QuanLyTinTuyenDung" class="portal-nav-link">
+                                <span>Quản lý tuyển dụng</span>
+                            </a>
+                            <a href="/HopDong" class="portal-nav-link">
+                                <span>Hợp đồng</span>
+                            </a>
+                            <a href="/Wallet" class="portal-nav-link">
+                                <span>Nạp tiền</span>
+                            </a>
+                        </nav>
                     </div>
 
                     <!-- Cột Phải: Thông báo + Chat + Nút Đăng bài + Profile User -->
                     <div class="d-flex align-items-center gap-3">
                         <!-- Nút Chuông Thông Báo (CUS-UC-12) -->
-                        <div class="dropdown">
-                            <button type="button" class="portal-nav-link position-relative border-0 bg-transparent dropdown-toggle" title="Thông báo" id="btnThongBaoNTD" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-haspopup="true">
-                                <i class="bi bi-bell fs-6 me-1"></i>
-                                <span>Thông báo</span>
-                                <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle badge-thong-bao @(soThongBaoChuaDoc > 0 ? "" : "d-none")" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
-                                    @(soThongBaoChuaDoc > 99 ? "99+" : soThongBaoChuaDoc.ToString())
-                                </span>
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 notification-dropdown" aria-labelledby="btnThongBaoNTD">
-                                <div class="px-3 py-2 border-bottom"><strong>Thông báo mới nhất</strong></div>
-                                @if (danhSachThongBaoHeader.Count == 0)
-                                {
-                                    <div class="px-3 py-3 text-secondary">Bạn chưa có thông báo nào.</div>
-                                }
-                                else
-                                {
-                                    <div class="notification-dropdown-list">
-                                        @foreach (var item in danhSachThongBaoHeader.Take(5))
-                                        {
-                                            <a asp-controller="ThongBao" asp-action="DiDen" asp-route-maThongBao="@item.maThongBao" asp-route-link="@item.linkDieuHuong" asp-route-trang="1" class="dropdown-item notification-dropdown-item @(item.daDoc ? "" : "notification-unread")">
-                                                <strong>@item.tieuDe</strong>
-                                                <span>@item.noiDung</span>
-                                                <time>@item.ngayTao.ToString("dd/MM/yyyy HH:mm")</time>
-                                            </a>
-                                        }
-                                    </div>
-                                }
-                                <div class="border-top p-2 text-center"><a class="notification-see-all" href="/ThongBao">Xem tất cả</a></div>
-                            </div>
-                        </div>
+                        <a href="/ThongBao" class="portal-nav-link position-relative" title="Thông báo" id="btnThongBaoNTD">
+                            <i class="bi bi-bell fs-6 me-1"></i>
+                            <span>Thông báo</span>
+                            <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle badge-thong-bao @(soThongBaoChuaDoc > 0 ? "" : "d-none")" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
+                                @(soThongBaoChuaDoc > 99 ? "99+" : soThongBaoChuaDoc.ToString())
+                            </span>
+                        </a>
 
                         <!-- Nút Tin Nhắn (FRL-UC-07) -->
                         <a href="/Chat" class="portal-nav-link position-relative" title="Tin nhắn trao đổi" id="btnTinNhanNTD">
@@ -1056,71 +856,39 @@
                         </a>
 
                         <!-- User Profile Dropdown -->
-                <div class="dropdown portal-user-profile-wrapper">
-                    <div class="portal-user-profile-card">
-                        <div class="portal-user-identity">
-                            <img src="@userAvatar" alt="@userName" class="portal-user-avatar" />
-                            <div class="portal-user-info d-none d-lg-flex">
-                                <span class="portal-user-name">@userName</span>
-                                <span class="portal-user-tag">@userRoleTitle</span>
-                            </div>
-                        </div>
-                        <div class="portal-user-balance-row d-none d-lg-flex">
-                            <span class="portal-user-tag portal-user-balance">Số dư: <span class="balance-value">********</span> đ</span>
-                            <button type="button" class="portal-user-tag balance-visibility-toggle portal-user-balance-toggle" data-balance-value="@soDuKhaDung.ToString("N0", new System.Globalization.CultureInfo("vi-VN"))" aria-label="Hiện số dư" aria-pressed="false">
-                                <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button type="button" class="portal-profile-menu-toggle dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Mở menu tài khoản"></button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 portal-profile-dropdown">
+                        <div class="dropdown">
+                            <a href="#" class="portal-user-profile dropdown-toggle text-decoration-none"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="@userAvatar" alt="@userName" class="portal-user-avatar" />
+                                <div class="portal-user-info d-none d-lg-flex">
+                                    <span class="portal-user-name">@userName</span>
+                                    <span class="portal-user-tag">@userRoleTitle</span>
+                                    <span class="portal-user-tag">Số dư: @soDuKhaDung.ToString("N0", new
+                                                                                                                                                                                                    System.Globalization.CultureInfo("vi-VN"))đ</span>
+                                    </div>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
                                     <li>
-                                        <details open>
-                                            <summary class="dropdown-item">Quản lý tài khoản</summary>
-                                            <ul class="portal-profile-submenu">
-                                                <li><a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan" asp-route-tab="thongtin">Thiết lập tài khoản</a></li>
-                                                <li><a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan" asp-route-tab="baomat">Thiết lập bảo mật</a></li>
-                                            </ul>
-                                        </details>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan"
+                                           asp-route-tab="thongtin">
+                                            Thiết lập tài khoản
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan"
+                                           asp-route-tab="baomat">
+                                            Thiết lập bảo mật
+                                        </a>
                                     </li>
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                    <li>
-                                        <details open>
-                                            <summary class="dropdown-item">Quản lý tuyển dụng</summary>
-                                            <ul class="portal-profile-submenu">
-                                                <li><a class="dropdown-item" href="/JobPost/QuanLyTinTuyenDung">Quản lý tin tuyển dụng</a></li>
-                                                <li><a class="dropdown-item" href="/NhaTuyenDung/QuanLyYeuCauThue">Yêu cầu thuê ứng viên</a></li>
-                                                <li><a class="dropdown-item" href="/NhaTuyenDung/DanhSachUngVien">Danh sách ứng viên</a></li>
-                                                <li><a class="dropdown-item" href="/JobPost/Create">Đăng tin mới</a></li>
-                                            </ul>
-                                        </details>
-                                    </li>
-                                    <li>
-                                        <details open>
-                                            <summary class="dropdown-item">Kết nối &amp; đánh giá</summary>
-                                            <ul class="portal-profile-submenu">
-                                                <li><a class="dropdown-item" href="/NhaTuyenDung/FreelancerYeuThich">Freelancer yêu thích</a></li>
-                                                <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành &amp; Đánh giá</a></li>
-                                            </ul>
-                                        </details>
-                                    </li>
-                                    <li>
-                                        <details open>
-                                            <summary class="dropdown-item">Tài chính &amp; hợp đồng</summary>
-                                            <ul class="portal-profile-submenu">
-                                                <li><a class="dropdown-item" href="/Wallet">Ví tài chính &amp; Nạp tiền</a></li>
-                                                <li><a class="dropdown-item" href="/HopDong">Quản lý hợp đồng</a></li>
-                                            </ul>
-                                        </details>
-                                    </li>
+                                    <li><a class="dropdown-item" href="/Wallet">Ví tài chính & Nạp tiền</a></li>
                                     <li><a class="dropdown-item" href="/NhaTuyenDung/Profile">Hồ sơ công ty</a></li>
                                     <li><a class="dropdown-item" href="/JobPost/QuanLyTinTuyenDung">Quản lý tin tuyển dụng</a></li>
                                     <li><a class="dropdown-item" href="/NhaTuyenDung/QuanLyYeuCauThue">Yêu cầu thuê ứng viên</a></li>
                                     <li><a class="dropdown-item" href="/NhaTuyenDung/FreelancerYeuThich">Freelancer yêu thích</a></li>
                                     <li><a class="dropdown-item" href="/HopDong">Quản lý hợp đồng</a></li>
-                                    <li><a class="dropdown-item" href="/BaoCaoViPham">Báo cáo vi phạm</a></li>
                                     <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành & Đánh giá</a></li>
                                     <li>
                                         <hr class="dropdown-divider">
@@ -1146,7 +914,6 @@
                             <a href="/Wallet" class="subnav-link">Ví điện tử</a>
                             <a href="/JobPost/Create" class="subnav-link text-success fw-bold">Đăng tin mới</a>
                             <a href="/HopDong" class="subnav-link">Hợp đồng & Ký quỹ</a>
-                            <a href="/BaoCaoViPham" class="subnav-link">Báo cáo vi phạm</a>
                             <a href="/DanhGia/CongViecDaHoanThanh" class="subnav-link">Việc đã hoàn thành & Đánh giá</a>
                             <a href="/NhaTuyenDung/Profile" class="subnav-link">Hồ sơ công ty</a>
                         </div>
@@ -1172,41 +939,33 @@
                                     <span>Khám phá nhà tuyển dụng</span>
                                 </a>
 
+                                <!-- Navigation chính -->
+                                <nav class="d-none d-md-flex align-items-center gap-2">
+                                    <a href="/FreelancerStudent/QuanLyTimViec" class="portal-nav-link">
+                                        <span style->Quản lý tìm việc</span>
+                                    </a>
+                                    <a href="/FreelancerStudent/YeuCauThue" class="portal-nav-link">
+                                        <span>Lời mời nhận việc</span>
+                                    </a>
+                                    <a href="/HopDong" class="portal-nav-link">
+                                        <span>Hợp đồng</span>
+                                    </a>
+                                    <a href="/Wallet" class="portal-nav-link">
+                                        <span>Ví và thu nhập</span>
+                                    </a>
+                                </nav>
                             </div>
 
                             <!-- Cột Phải: Thông báo + Chat + Nút Đăng bài tìm việc + Profile User -->
                             <div class="d-flex align-items-center gap-3">
                                 <!-- Nút Chuông Thông Báo (CUS-UC-12) -->
-                                <div class="dropdown">
-                                    <button type="button" class="portal-nav-link position-relative border-0 bg-transparent dropdown-toggle" title="Thông báo" id="btnThongBaoFreelancer" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-haspopup="true">
-                                        <i class="bi bi-bell fs-6 me-1"></i>
-                                        <span>Thông báo</span>
-                                        <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle badge-thong-bao @(soThongBaoChuaDoc > 0 ? "" : "d-none")" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
-                                            @(soThongBaoChuaDoc > 99 ? "99+" : soThongBaoChuaDoc.ToString())
-                                        </span>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 notification-dropdown" aria-labelledby="btnThongBaoFreelancer">
-                                        <div class="px-3 py-2 border-bottom"><strong>Thông báo mới nhất</strong></div>
-                                        @if (danhSachThongBaoHeader.Count == 0)
-                                        {
-                                            <div class="px-3 py-3 text-secondary">Bạn chưa có thông báo nào.</div>
-                                        }
-                                        else
-                                        {
-                                            <div class="notification-dropdown-list">
-                                                @foreach (var item in danhSachThongBaoHeader.Take(5))
-                                                {
-                                                    <a asp-controller="ThongBao" asp-action="DiDen" asp-route-maThongBao="@item.maThongBao" asp-route-link="@item.linkDieuHuong" asp-route-trang="1" class="dropdown-item notification-dropdown-item @(item.daDoc ? "" : "notification-unread")">
-                                                        <strong>@item.tieuDe</strong>
-                                                        <span>@item.noiDung</span>
-                                                        <time>@item.ngayTao.ToString("dd/MM/yyyy HH:mm")</time>
-                                                    </a>
-                                                }
-                                            </div>
-                                        }
-                                        <div class="border-top p-2 text-center"><a class="notification-see-all" href="/ThongBao">Xem tất cả</a></div>
-                                    </div>
-                                </div>
+                                <a href="/ThongBao" class="portal-nav-link position-relative" title="Thông báo" id="btnThongBaoFreelancer">
+                                    <i class="bi bi-bell fs-6 me-1"></i>
+                                    <span>Thông báo</span>
+                                    <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle badge-thong-bao @(soThongBaoChuaDoc > 0 ? "" : "d-none")" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
+                                        @(soThongBaoChuaDoc > 99 ? "99+" : soThongBaoChuaDoc.ToString())
+                                    </span>
+                                </a>
 
                                 <!-- Nút Tin Nhắn (FRL-UC-07) -->
                                 <a href="/Chat" class="portal-nav-link position-relative" title="Tin nhắn trao đổi" id="btnTinNhanFreelancer">
@@ -1223,71 +982,37 @@
                                 </a>
 
                                 <!-- User Profile Dropdown -->
-                                <div class="dropdown portal-user-profile-wrapper">
-                                    <div class="portal-user-profile-card">
-                                        <div class="portal-user-identity">
-                                            <img src="@userAvatar" alt="@userName" class="portal-user-avatar" />
-                                            <div class="portal-user-info d-none d-lg-flex">
-                                                <span class="portal-user-name">@userName</span>
-                                                <span class="portal-user-tag">@userRoleTitle</span>
-                                            </div>
+                                <div class="dropdown">
+                                    <a href="#" class="portal-user-profile dropdown-toggle text-decoration-none"
+                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                        <img src="@userAvatar" alt="@userName" class="portal-user-avatar" />
+                                        <div class="portal-user-info d-none d-lg-flex">
+                                            <span class="portal-user-name">@userName</span>
+
+                                            <span class="portal-user-tag">@userRoleTitle</span>
+
+                                            <span class="portal-user-tag">
+                                                Số dư: @soDuKhaDung.ToString("N0",
+                                                    new System.Globalization.CultureInfo("vi-VN"))đ
+                                            </span>
                                         </div>
-                                        <div class="portal-user-balance-row d-none d-lg-flex">
-                                            <span class="portal-user-tag portal-user-balance">Số dư: <span class="balance-value">********</span> đ</span>
-                                            <button type="button" class="portal-user-tag balance-visibility-toggle portal-user-balance-toggle" data-balance-value="@soDuKhaDung.ToString("N0", new System.Globalization.CultureInfo("vi-VN"))" aria-label="Hiện số dư" aria-pressed="false">
-                                                <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <button type="button" class="portal-profile-menu-toggle dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Mở menu tài khoản"></button>
-                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2 portal-profile-dropdown">
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
                                         <li>
-                                            <details open>
-                                                <summary class="dropdown-item">Quản lý tài khoản</summary>
-                                                <ul class="portal-profile-submenu">
-                                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan" asp-route-tab="thongtin">Thiết lập tài khoản</a></li>
-                                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan" asp-route-tab="baomat">Thiết lập bảo mật</a></li>
-                                                </ul>
-                                            </details>
+                                            <a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan"
+                                               asp-route-tab="thongtin">
+                                                Thiết lập tài khoản
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Account" asp-action="ThietLapTaiKhoan"
+                                               asp-route-tab="baomat">
+                                                Thiết lập bảo mật
+                                            </a>
                                         </li>
                                         <li>
                                             <hr class="dropdown-divider">
                                         </li>
-                                        <li>
-                                            <details open>
-                                                <summary class="dropdown-item">Quản lý tìm việc</summary>
-                                                <ul class="portal-profile-submenu">
-                                                    <li><a class="dropdown-item" href="/FreelancerStudent/QuanLyTimViec">Tổng quan tìm việc</a></li>
-                                                    <li><a class="dropdown-item" href="/JobPost/ViecDaLuu">Việc đã lưu</a></li>
-                                                    <li><a class="dropdown-item" href="/FreelancerStudent/DanhSachNopTuyen">Danh sách nộp tuyển</a></li>
-                                                </ul>
-                                            </details>
-                                        </li>
-                                        <li>
-                                            <details open>
-                                                <summary class="dropdown-item">Hồ sơ &amp; năng lực</summary>
-                                                <ul class="portal-profile-submenu">
-                                                    <li><a class="dropdown-item" href="/Account/MinhChung">Minh chứng sinh viên</a></li>
-                                                    @if (maUserDangNhap.HasValue)
-                                                    {
-                                                        <li><a class="dropdown-item" asp-controller="FreelancerStudent" asp-action="Profile" asp-route-maUser="@maUserDangNhap.Value">Hồ sơ năng lực sinh viên</a></li>
-                                                    }
-                                                    <li><a class="dropdown-item" asp-controller="FreelancerStudent" asp-action="Portfolio">Portfolio cá nhân</a></li>
-                                                    <li><a class="dropdown-item" href="/FreelancerStudent/HoSo">Cài đặt hồ sơ</a></li>
-                                                </ul>
-                                            </details>
-                                        </li>
-                                        <li>
-                                            <details open>
-                                                <summary class="dropdown-item">Lời mời, hợp đồng &amp; đánh giá</summary>
-                                                <ul class="portal-profile-submenu">
-                                                    <li><a class="dropdown-item" href="/FreelancerStudent/YeuCauThue">Lời mời nhận việc</a></li>
-                                                    <li><a class="dropdown-item" href="/HopDong">Hợp đồng của tôi</a></li>
-                                                    <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành &amp; Đánh giá</a></li>
-                                                </ul>
-                                            </details>
-                                        </li>
-                                        <li><a class="dropdown-item" href="/Wallet">Ví tài chính &amp; Nạp tiền</a></li>
                                         <li><a class="dropdown-item" href="/Wallet">Ví tài chính & Nạp tiền</a></li>
                                         <li><a class="dropdown-item" href="/Account/MinhChung">Minh chứng sinh viên</a></li>
                                         @if (maUserDangNhap.HasValue)
@@ -1299,7 +1024,6 @@
                                         <li><a class="dropdown-item" href="/FreelancerStudent/YeuCauThue">Lời mời nhận việc</a></li>
                                         <li><a class="dropdown-item" href="/JobPost/ViecDaLuu">Công việc đã lưu</a></li>
                                         <li><a class="dropdown-item" href="/HopDong">Hợp đồng của tôi</a></li>
-                                        <li><a class="dropdown-item" href="/BaoCaoViPham">Điểm uy tín & báo cáo vi phạm</a></li>
                                         <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành & Đánh giá</a></li>
                                         <li>
                                             <hr class="dropdown-divider">
@@ -1327,7 +1051,6 @@
                             <a href="/Account/MinhChung" class="subnav-link text-success fw-bold">Minh chứng sinh viên</a>
                         
                             <a href="/DanhGia/CongViecDaHoanThanh" class="subnav-link">Việc đã hoàn thành & Đánh giá</a>
-                            <a href="/BaoCaoViPham" class="subnav-link">Điểm uy tín & báo cáo</a>
                             <a href="/FreelancerStudent/HoSo" class="subnav-link">Cài đặt hồ sơ</a>
                         </div>
                     </div>
@@ -1367,9 +1090,6 @@
                                                 <a href="/Admin/QuanLyHopDong" class="portal-nav-link @(adminReqPath.StartsWith("/Admin/QuanLyHopDong", StringComparison.OrdinalIgnoreCase) || adminReqPath.StartsWith("/Admin/ChiTietHopDong", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
                                                     <span>Hợp đồng</span>
                                                 </a>
-                                                <a href="/BaoCaoViPham" class="portal-nav-link @(adminReqPath.StartsWith("/BaoCaoViPham", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
-                                                    <span>Báo cáo vi phạm</span>
-                                                </a>
                                                 <a href="/Admin/CauHinhHeThong" class="portal-nav-link @(adminReqPath.StartsWith("/Admin/CauHinhHeThong", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
                                                     <span>Cấu hình phí</span>
                                                 </a>
@@ -1402,7 +1122,6 @@
                                                     <li><a class="dropdown-item" href="/Admin/DuyetRutTien">Duyệt rút tiền</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/DieuChinhSoDu">Điều chỉnh số dư ví</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/QuanLyHopDong">Quản lý hợp đồng</a></li>
-                                                    <li><a class="dropdown-item" href="/BaoCaoViPham">Báo cáo vi phạm & khiếu nại</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/CauHinhHeThong">Cấu hình phí hệ thống</a></li>
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li><a class="dropdown-item" href="/JobPost/QuanLyTinTuyenDung">Giao diện Tuyển dụng</a></li>
@@ -1416,6 +1135,22 @@
                                 </div>
                             </header>
 
+                            <!-- SUBNAVBAR CHO ADMIN (Thanh điều hướng nghiệp vụ quản trị) -->
+                            <nav class="portal-subnav">
+                                <div class="container-fluid px-3 px-md-4">
+                                    <div class="d-flex align-items-center gap-1 overflow-auto text-nowrap py-1">
+                                        <a href="/Admin" class="@(adminReqPath.Equals("/Admin", StringComparison.OrdinalIgnoreCase) || adminReqPath.Equals("/Admin/Index", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Tổng quan</a>
+                                        <a href="/Admin/DuyetMinhChung" class="@(adminReqPath.StartsWith("/Admin/DuyetMinhChung", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Duyệt thẻ SV</a>
+                                        <a href="/Admin/DanhSachNguoiDung" class="@(adminReqPath.StartsWith("/Admin/DanhSachNguoiDung", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Quản lý người dùng</a>
+                                        <a href="/Admin/XuLyTaiKhoan" class="@(adminReqPath.StartsWith("/Admin/XuLyTaiKhoan", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Khóa / Mở tài khoản</a>
+                                        <a href="/Admin/DuyetNapTien" class="@(adminReqPath.StartsWith("/Admin/DuyetNapTien", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Duyệt nạp tiền</a>
+                                        <a href="/Admin/DuyetRutTien" class="@(adminReqPath.StartsWith("/Admin/DuyetRutTien", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Duyệt rút tiền</a>
+                                        <a href="/Admin/DieuChinhSoDu" class="@(adminReqPath.StartsWith("/Admin/DieuChinhSoDu", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Điều chỉnh số dư ví</a>
+                                        <a href="/Admin/QuanLyHopDong" class="@(adminReqPath.StartsWith("/Admin/QuanLyHopDong", StringComparison.OrdinalIgnoreCase) || adminReqPath.StartsWith("/Admin/ChiTietHopDong", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Quản lý hợp đồng</a>
+                                        <a href="/Admin/CauHinhHeThong" class="@(adminReqPath.StartsWith("/Admin/CauHinhHeThong", StringComparison.OrdinalIgnoreCase) ? "subnav-link-active" : "subnav-link")">Cấu hình phí</a>
+                                    </div>
+                                </div>
+                            </nav>
                         }
     else
                                                                 {
@@ -1483,7 +1218,7 @@
                                                                                     Freelancer <span>Students</span>
                                                                                 </div>
                                                                                 <p class="footer-desc">
-                                                                                    Việc làm dự án cho sinh viên và hồ sơ Freelancer.
+                                                                                    Kết nối sinh viên tài năng với cơ hội thực tế
                                                                                 </p>
                                                                             </div>
 
@@ -1515,43 +1250,25 @@
                                                                                 </p>
                                                                                 <form class="subscribe-form" onsubmit="event.preventDefault();">
                                                                                     <input type="email" class="subscribe-input" placeholder="Nhập email của bạn" />
-                                                                                    <button type="submit" class="subscribe-btn" aria-label="Gửi email">
-                                                                                        <i class="bi bi-send-fill" aria-hidden="true"></i>
+                                                                                    <button type="submit" class="subscribe-btn">
                                                                                     </button>
                                                                                 </form>
                                                                             </div>
                                                                         </div>
 
+                                                                        <!-- Bottom sublinks -->
+                                                                        <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                                                                            <div>
+                                                                                &copy; 2026 Freelancer Students. All rights reserved.
+                                                                            </div>
+                                                                            <div class="d-flex gap-3">
+                                                                                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">Chính sách bảo mật</a>
+                                                                            </div>
+                                                                        </div>
                                                                     </div>
                                                                 </footer>
 
                                                                 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-                                                                <script>
-                                                                    document.querySelectorAll(".balance-visibility-toggle").forEach(button => {
-                                                                        button.addEventListener("click", event => {
-                                                                            event.stopPropagation();
-                                                                            event.preventDefault();
-                                                                            const isVisible = button.getAttribute("aria-pressed") === "true";
-                                                                            const wrapper = button.closest(".portal-user-profile-wrapper");
-                                                                            const value = wrapper?.querySelector(".balance-value");
-                                                                            const icon = button.querySelector("i");
-                                                                            if (!value || !icon) return;
-
-                                                                            value.textContent = isVisible ? "********" : button.dataset.balanceValue;
-                                                                            icon.classList.toggle("bi-eye", isVisible);
-                                                                            icon.classList.toggle("bi-eye-slash", !isVisible);
-                                                                            wrapper.querySelectorAll(".balance-visibility-toggle").forEach(toggle => {
-                                                                                toggle.setAttribute("aria-pressed", String(!isVisible));
-                                                                                toggle.setAttribute("aria-label", isVisible ? "Hiện số dư" : "Ẩn số dư");
-                                                                                const toggleIcon = toggle.querySelector("i");
-                                                                                if (toggleIcon) {
-                                                                                    toggleIcon.classList.toggle("bi-eye", !isVisible);
-                                                                                    toggleIcon.classList.toggle("bi-eye-slash", isVisible);
-                                                                                }
-                                                                            });
-                                                                        });
-                                                                    });
-                                                                </script>
 
                                                                 <!-- Global Toast Container cho Thông Báo và Tin Nhắn Mới -->
                                                                 <div aria-live="polite" aria-atomic="true" class="position-relative">
@@ -1680,7 +1397,6 @@
                                                                             // Lắng nghe sự kiện cập nhật tin nhắn đã đọc
                                                                             globalKetNoi.on("CapNhatTinNhanDaDoc", function(data) {
                                                                                 window.dongBoSoLuongHeader();
-
                                                                             });
 
                                                                             // Kết nối tới Hub

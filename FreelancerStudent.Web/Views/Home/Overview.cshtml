@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Giới thiệu - FreelancerStudent";
+    ViewData["Title"] = "Giới thiệu tổng quan nền tảng - Freelancer Students";
     Layout = "~/Views/Shared/_Layout.cshtml";
     var maUser = Context.Session.GetInt32("maUser");
     var tenRole = Context.Session.GetString("tenRole");
@@ -21,7 +21,7 @@
     .overview-wrapper {
         background-color: var(--overview-bg);
         color: var(--overview-heading);
-        font-family: var(--font-sans);
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     /* SECTION PADDING & TITLES */
@@ -80,7 +80,6 @@
     }
 
     .hero-title span {
-        display: block;
         color: var(--overview-green);
     }
 
@@ -428,7 +427,7 @@
 
     .cta-desc {
         font-size: 1.05rem;
-        color: #FFFFFF;
+        color: #DDEBE2;
         max-width: 650px;
         margin: 0 auto 30px;
         line-height: 1.6;
@@ -594,7 +593,7 @@
                         <span class="feature-step-num">3</span>
                         <h3 class="feature-title">Đánh giá và nhận xét công khai</h3>
                         <p class="feature-desc">
-                          Hiển thị điểm đánh giá và nhận xét sau khi công việc được nghiệm thu
+                          Tăng uy tín của sinh viên
                         </p>
                     </div>
                 </div>
@@ -1003,11 +1002,14 @@
         </div>
     </section>
 
+    <!-- ==================== KHU VỰC 7: KHÁM PHÁ NỀN TẢNG ==================== -->
+   
+
     <!-- ==================== KHU VỰC 8: KÊU GỌI THAM GIA (CTA) ==================== -->
     <section class="overview-section p-0">
         <div class="cta-banner">
             <div class="container">
-                <h2 class="cta-title">Tạo tài khoản trên FreelancerStudent</h2>
+                <h2 class="cta-title">Bắt đầu hành trình của bạn cùng FreelancerStudent</h2>
                
 
                 <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-3">

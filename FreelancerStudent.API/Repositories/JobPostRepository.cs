@@ -21,6 +21,8 @@ namespace FreelancerStudent.API.Repositories
             var dsJobPost = await _context.JobPosts
                 .Include(j => j.NhaTuyenDung)
                     .ThenInclude(ntd => ntd!.User)
+                .OrderByDescending(j => j.thoigiandangtuyen)
+                .ThenByDescending(j => j.maJob)
                 .ToListAsync();
             return dsJobPost;
         }
@@ -43,10 +45,15 @@ namespace FreelancerStudent.API.Repositories
         //Tuấn
         public async Task<List<UngTuyen>> layTatCaDanhSachUngTuyenVaoJobPost_TheoNTD(int maNhaTuyenDung)
         {
-            var dsUTuyen = await _context.UngTuyens.Include(u => u.JobPosts).
-            Include(u => u.FreelamcerStudents).ThenInclude(f => f!.User).
-            Where(u => u.JobPosts != null && u.JobPosts.maNhaTuyenDung == maNhaTuyenDung)
-            .OrderByDescending(u => u.ngayUngTuyen).ToListAsync();
+            var dsUTuyen = await _context.UngTuyens
+                .Include(u => u.JobPosts)
+                .Include(u => u.FreelamcerStudents)
+                    .ThenInclude(f => f!.User)
+                .Include(u => u.FreelamcerStudents)
+                    .ThenInclude(f => f!.ChuyenNganh)
+                .Where(u => u.JobPosts != null && u.JobPosts.maNhaTuyenDung == maNhaTuyenDung)
+                .OrderByDescending(u => u.ngayUngTuyen)
+                .ToListAsync();
             return dsUTuyen;
         }
 
@@ -107,6 +114,25 @@ namespace FreelancerStudent.API.Repositories
             await _context.SaveChangesAsync();
             return true;
         }
+        public async Task<UngTuyen?> layDonUngTuyenTheoJobVaFreelancerAsync(string maJob, int maFreelancerStudent)
+        {
+            return await _context.UngTuyens
+                .Where(u =>
+                    u.maJob == maJob &&
+                    u.maFreelancerStudent == maFreelancerStudent)
+                .OrderByDescending(u => u.ngayUngTuyen)
+                .ThenByDescending(u => u.maUngTuyen)
+                .FirstOrDefaultAsync();
+        }
 
+        public async Task<bool> capNhatDonUngTuyenAsync(UngTuyen ungTuyen)
+        {
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        public async Task<UngTuyen?> layUngTuyenTheoMaAsync(int maUngTuyen)
+        {
+            return await _context.UngTuyens.FirstOrDefaultAsync(u => u.maUngTuyen == maUngTuyen);
+        }
     }
 }

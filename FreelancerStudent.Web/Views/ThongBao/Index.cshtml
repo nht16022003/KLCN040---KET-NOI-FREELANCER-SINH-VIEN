@@ -24,24 +24,18 @@
     }
     else
     {
-        @foreach (var group in Model.danhSach.GroupBy(item => item.ngayTao.Date).OrderByDescending(group => group.Key))
-        {
-            <section class="mb-4" aria-label="Thông báo ngày @group.Key.ToString("dd/MM/yyyy")">
-                <h3 class="h5 mb-2">@group.Key.ToString("dd/MM/yyyy")</h3>
-                <div class="list-group">
-                    @foreach (var item in group.OrderByDescending(item => item.ngayTao))
-                    {
-                        <a asp-controller="ThongBao" asp-action="DiDen" asp-route-maThongBao="@item.maThongBao" asp-route-link="@item.linkDieuHuong" asp-route-trang="@Model.trang"
-                           class="list-group-item list-group-item-action @(item.daDoc ? "" : "list-group-item-primary")">
-                            <div class="d-flex justify-content-between gap-3">
-                                <div><strong>@item.tieuDe</strong><div class="small mt-1">@item.noiDung</div></div>
-                                <time class="small text-muted text-nowrap">@item.ngayTao.ToString("HH:mm")</time>
-                            </div>
-                        </a>
-                    }
-                </div>
-            </section>
-        }
+        <div class="list-group">
+            @foreach (var item in Model.danhSach)
+            {
+                <a asp-controller="ThongBao" asp-action="DiDen" asp-route-maThongBao="@item.maThongBao" asp-route-link="@item.linkDieuHuong" asp-route-trang="@Model.trang"
+                   class="list-group-item list-group-item-action @(item.daDoc ? "" : "list-group-item-primary")">
+                    <div class="d-flex justify-content-between gap-3">
+                        <div><strong>@item.tieuDe</strong><div class="small mt-1">@item.noiDung</div></div>
+                        <time class="small text-muted text-nowrap">@item.ngayTao.ToString("dd/MM/yyyy HH:mm")</time>
+                    </div>
+                </a>
+            }
+        </div>
     }
     @if (Model.tongSoThongBao > Model.kichThuocTrang && Model.kichThuocTrang > 0)
     {

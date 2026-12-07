@@ -56,7 +56,13 @@ namespace FreelancerStudent.API.Models
         [Required]
         public bool trangthaiNhanViec { get; set; } = true;
 
+        [Column(TypeName = "decimal(18,2)")]
         public decimal? chiPhiTu { get; set; }
+
+        [Column(TypeName = "decimal(3,2)")]
+        public decimal diemDanhGiaTrungBinh { get; set; }
+
+        public int soLuotDanhGia { get; set; }
 
         [ForeignKey("maUser")]
         public virtual Users? User { get; set; }

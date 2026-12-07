@@ -57,7 +57,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
         position: absolute;
         right: 36px;
         top: 24px;
-        font-family: var(--font-sans);
+        font-family: 'Caveat', cursive;
         font-size: 2.2rem;
         color: #2D6346;
         font-weight: 700;
@@ -476,7 +476,7 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
         --ink: #2B2B2B;
         --muted: #707070;
         --border: #E3E3E3;
-        font-family: var(--font-sans);
+        font-family: 'Segoe UI', Arial, sans-serif;
         color: var(--ink);
         background-color: #F7F7F7;
     }
@@ -829,7 +829,8 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
                                         <h5 class="modal-title fw-bold text-success mb-1">
                                             Cập nhật giới thiệu bản thân
                                         </h5>
-                                        <p class="text-muted small mb-0">Nêu chuyên ngành, kỹ năng, kinh nghiệm và loại công việc bạn muốn nhận.</p>
+                                        <p class="text-muted small mb-0">Viết lời giới thiệu ấn tượng giúp bạn nổi bật trong mắt
+                                            nhà tuyển dụng</p>
                                         </div>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                                     </div>
@@ -1330,29 +1331,6 @@ $"https://ui-avatars.com/api/?size=200&background=E8F5E9&color=1B5E36&name={Uri.
 
                                                                                                                     <!-- ==================== 4. MAIN 3-COLUMN CONTENT GRID ==================== -->
                                                                                                                     <div id="profile-overview-content" class="row g-4">
-                                                                                                                        <div class="col-12">
-                                                                                                                            <div class="section-card">
-                                                                                                                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                                                                                                                    <div>
-                                                                                                                                        <h5 class="section-card-title mb-1">Điểm uy tín Freelancer</h5>
-                                                                                                                                        <div class="display-6 fw-bold text-success">@Model.FreelancerStudent.DiemUyTin.ToString("0.##")</div>
-                                                                                                                                        <div class="text-muted small">Số lần vi phạm: @Model.FreelancerStudent.SoLanViPham</div>
-                                                                                                                                    </div>
-                                                                                                                                    @if (isProfileOwner)
-                                                                                                                                    {
-                                                                                                                                        <a asp-controller="BaoCaoViPham" asp-action="Index" class="btn btn-sm btn-outline-success">Xem lịch sử điểm và báo cáo</a>
-                                                                                                                                    }
-                                                                                                                                </div>
-                                                                                                                                @if (ViewBag.LichSuDiemUyTin is FreelancerStudent.Web.ViewModels.LichSuDiemUyTinViewModel trustHistory && trustHistory.LichSu.Count > 0)
-                                                                                                                                {
-                                                                                                                                    <hr />
-                                                                                                                                    <div class="table-responsive"><table class="table table-sm mb-0">
-                                                                                                                                        <thead><tr><th>Ngày</th><th>Lý do</th><th>Điểm trước</th><th>Thay đổi</th><th>Điểm sau</th></tr></thead>
-                                                                                                                                        <tbody>@foreach (var entry in trustHistory.LichSu.Take(5)) { <tr><td>@entry.NgayTao.ToLocalTime().ToString("dd/MM/yyyy")</td><td>@entry.LyDo</td><td>@entry.DiemTruoc.ToString("0.##")</td><td>@entry.SoDiemThayDoi.ToString("+0.##;-0.##;0")</td><td>@entry.DiemSau.ToString("0.##")</td></tr> }</tbody>
-                                                                                                                                    </table></div>
-                                                                                                                                }
-                                                                                                                            </div>
-                                                                                                                        </div>
             
                                                                                                                         <!-- CỘT 1: THÔNG TIN CƠ BẢN (LEFT) -->
                                                                                                                         <div class="col-12 col-lg-3">

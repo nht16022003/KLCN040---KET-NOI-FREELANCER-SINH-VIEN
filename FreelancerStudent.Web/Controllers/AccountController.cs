@@ -172,7 +172,7 @@ namespace FreelancerStudent.Web.Controllers
                 case "Admin":
                     return RedirectToAction("Index", "Admin");
                 case "NhaTuyenDung":
-                    return RedirectToAction("Search", "FreelancerStudent");
+                    return RedirectToAction("Index", "FreelancerStudent");
                 case "FreelancerStudent":
                     return RedirectToAction("Index", "JobPost");
 
@@ -561,4 +561,4 @@ namespace FreelancerStudent.Web.Controllers
 
         #endregion
     }
-}
+}

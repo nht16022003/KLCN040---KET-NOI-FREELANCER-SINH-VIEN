@@ -167,7 +167,7 @@
                                 
                                     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="d-none" />
                                 </div>
-                                <div class="text-muted mt-2">Định dạng: JPG, PNG hoặc WEBP (tối đa 10 MB)</div>
+                                <div class="text-muted mt-2" style="font-size: 11px;">Định dạng: JPG, PNG, WEBP (Tối đa 10MB)</div>
                             </div>
 
                             <!-- PREVIEW CONTAINER -->
@@ -260,7 +260,7 @@
                                                     <span class="input-group-text bg-light rounded-0">MSSV</span>
                                                     <input type="text" id="inputMssv" class="form-control rounded-0" placeholder="Nhập hoặc quét MSSV từ thẻ" />
                                                 </div>
-                                                <small class="text-muted">Mã số này dùng để đối chiếu thông tin thẻ sinh viên.</small>
+                                                <small class="text-muted" style="font-size: 11px;">(MSSV dùng để đối chiếu xác minh minh chứng)</small>
                                             </td>
                                         </tr>
 
@@ -288,13 +288,13 @@
                                             </td>
                                             <td>
                                                 <div class="mb-2">
-                                                    <label class="form-label small text-muted mb-1">
+                                                    <label class="form-label small text-muted mb-1" style="font-size: 11px;">
                                                         Dữ liệu đọc từ Thẻ SV:
                                                     </label>
                                                     <input type="text" id="inputMajorFromCard" class="form-control form-control-sm rounded-0 bg-light fw-bold text-primary" placeholder="(Chưa nhận diện được ngành từ thẻ)" readonly />
                                                 </div>
                                                 <div>
-                                                    <label class="form-label small text-muted mb-1">
+                                                    <label class="form-label small text-muted mb-1" style="font-size: 11px;">
                                                         Chuyên ngành hệ thống (Xác nhận):
                                                     </label>
                                                     <select id="selectChuyenNganh" class="form-select form-select-sm rounded-0">
@@ -304,7 +304,7 @@
                                                              <option value="@cn.MaChuyenNganh">@cn.TenChuyenNganh (@cn.MaChuyenNganh)</option>
                                                         }
                                                     </select>
-                                                    <div id="ocrDetectedMajorText" class="text-muted small mt-1"></div>
+                                                    <div id="ocrDetectedMajorText" class="text-muted small mt-1" style="font-size: 11px;"></div>
                                                 </div>
                                             </td>
                                         </tr>
@@ -511,7 +511,7 @@
     .minhchung-page {
         background-color: #F8FAF9;
         min-height: calc(100vh - 120px);
-        font-family: var(--font-sans);
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
     }
     .minhchung-status-card {
         background-color: #FFFFFF;

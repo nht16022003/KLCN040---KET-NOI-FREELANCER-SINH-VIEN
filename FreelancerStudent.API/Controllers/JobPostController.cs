@@ -11,20 +11,21 @@ namespace FreelancerStudent.API.Controllers
     public class JobPostController : ControllerBase
     {
         private readonly IJobPostService _jobPostService;
+        private readonly IKyNangGoiYService _kyNangGoiYService;
 
-        public JobPostController(IJobPostService jobPostService)
+        public JobPostController(IJobPostService jobPostService, IKyNangGoiYService kyNangGoiYService)
         {
             _jobPostService = jobPostService;
+            _kyNangGoiYService = kyNangGoiYService;
         }
 
         [HttpGet("DanhSachJobPost")]
-
-        public async Task<IActionResult> layDanhSachJobPost()
+        public async Task<IActionResult> layDanhSachJobPost([FromQuery] int? maUser = null)
         {
             try
             {
                 //Gọi service
-                var ketquads = await _jobPostService.layDanhSachJobPostAsync();
+                var ketquads = await _jobPostService.layDanhSachJobPostAsync(maUser);
 
                 return Ok(new
                 {
@@ -44,11 +45,11 @@ namespace FreelancerStudent.API.Controllers
         }
 
         [HttpGet("ChiTietJobPost/{maJob}")]
-        public async Task<IActionResult> layChiTietJobPost(string maJob)
+        public async Task<IActionResult> layChiTietJobPost(string maJob, [FromQuery] int? maUser = null)
         {
             try
             {
-                var ketqua = await _jobPostService.layChiTietJobPostAsync(maJob);
+                var ketqua = await _jobPostService.layChiTietJobPostAsync(maJob, maUser);
 
                 if (ketqua == null)
                 {
@@ -81,6 +82,20 @@ namespace FreelancerStudent.API.Controllers
                     success = false,
                     message = "Lỗi khi lấy chi tiết công việc: " + ex.Message
                 });
+            }
+        }
+
+        [HttpGet("PhiDangBaiHienTai")]
+        public async Task<IActionResult> LayPhiDangBaiHienTai()
+        {
+            try
+            {
+                var fee = await _jobPostService.layPhiDangBaiHienTaiAsync();
+                return Ok(new { success = true, data = fee });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Lỗi khi lấy mức phí đăng bài: " + ex.Message });
             }
         }
 
@@ -211,8 +226,52 @@ namespace FreelancerStudent.API.Controllers
             }
         }
 
+        // GET: api/JobPost/GoiYChoFreelancer/{maUser}
+        [HttpGet("GoiYChoFreelancer/{maUser}")]
+        public async Task<IActionResult> layDanhSachJobGoiY(int maUser)
+        {
+            try
+            {
+                var data = await _jobPostService.layDanhSachJobGoiYChoUserAsync(maUser);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Lấy danh sách việc làm gợi ý thành công!",
+                    data = data
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Lỗi khi lấy việc làm gợi ý: " + ex.Message
+                });
+            }
+        }
 
-
-
+        // GET: api/JobPost/GoiYKyNangTheoTieuDe?tieuDe=...&moTa=...
+        [HttpGet("GoiYKyNangTheoTieuDe")]
+        public async Task<IActionResult> GoiYKyNangTheoTieuDe([FromQuery] string? tieuDe, [FromQuery] string? moTa = null)
+        {
+            try
+            {
+                var data = await _kyNangGoiYService.GoiYKyNangTheoVanBanAsync(tieuDe, moTa);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Gợi ý kỹ năng thành công!",
+                    data = data
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Lỗi khi gợi ý kỹ năng: " + ex.Message
+                });
+            }
+        }
     }
 }

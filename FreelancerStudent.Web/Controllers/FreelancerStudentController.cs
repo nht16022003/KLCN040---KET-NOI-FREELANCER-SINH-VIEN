@@ -15,13 +15,12 @@ namespace FreelancerStudent.Web.Controllers
         private readonly IBaiDangTimViecWebService _baiDangWebService;
         private readonly IDanhGiaWebService _danhGiaWebService;
         private readonly IMinhChungWebService _minhChungWebService;
-        private readonly IBaoCaoViPhamWebService _baoCaoViPhamService;
         private readonly IYeuThichWebService _yeuThichService;
         private readonly IUngThueWebService _ungThueWebService;
 
         public FreelancerStudentController(IFreelancerStudentWebService freelancerStudentWebService, IJobPostWebService jobPostWebService,
         IBaiDangTimViecWebService baiDangTimViecWebService, IDanhGiaWebService danhGiaWebService,
-        IMinhChungWebService minhChungWebService, IBaoCaoViPhamWebService baoCaoViPhamService, IYeuThichWebService yeuThichService,
+        IMinhChungWebService minhChungWebService, IYeuThichWebService yeuThichService,
         IUngThueWebService ungThueWebService)
         {
             _freelancerStudentWebService = freelancerStudentWebService;
@@ -29,7 +28,6 @@ namespace FreelancerStudent.Web.Controllers
             _baiDangWebService = baiDangTimViecWebService;
             _danhGiaWebService = danhGiaWebService;
             _minhChungWebService = minhChungWebService;
-            _baoCaoViPhamService = baoCaoViPhamService;
             _yeuThichService = yeuThichService;
             _ungThueWebService = ungThueWebService;
         }
@@ -224,8 +222,7 @@ namespace FreelancerStudent.Web.Controllers
                 return NotFound();
             }
 
-            var isProfileOwner = freelancer.maUser == HttpContext.Session.GetInt32("maUser");
-            ViewData["IsProfileOwner"] = isProfileOwner;
+            ViewData["IsProfileOwner"] = freelancer.maUser == HttpContext.Session.GetInt32("maUser");
 
             var result = await _freelancerStudentWebService
                 .layProfileFreelancerStudentAsync(freelancer.maFreelancerStudents);
@@ -234,11 +231,6 @@ namespace FreelancerStudent.Web.Controllers
             {
                 var stats = await _danhGiaWebService.LayFreelancerAsync(freelancer.maFreelancerStudents, 1, 50);
                 result.data.ThongKeDanhGia = stats.data;
-                if (isProfileOwner && HttpContext.Session.GetString("tenRole") == "FreelancerStudent")
-                {
-                    var trustHistory = await _baoCaoViPhamService.LayLichSuDiemUyTinAsync();
-                    ViewBag.LichSuDiemUyTin = trustHistory.data;
-                }
 
                 var currentUserId = HttpContext.Session.GetInt32("maUser") ?? (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int uId) ? uId : (int?)null);
                 var currentRole = HttpContext.Session.GetString("tenRole") ?? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;

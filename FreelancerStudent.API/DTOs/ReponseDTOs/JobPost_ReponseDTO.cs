@@ -38,6 +38,20 @@ namespace FreelancerStudent.API.DTOs.ReponsesDTO
         public string? tenCongTy { get; set; }
         public string? avatarNhaTuyenDung { get; set; }
 
+        // Thông tin gợi ý phù hợp cho Freelancer
+        public double? doPhuHop { get; set; }
+        public string? lyDoGoiY { get; set; }
+        public List<string>? kyNangTrungKhop { get; set; }
+        public bool DaTuyenDu { get; set; }
 
+        public double? soSaoDanhGiaNhaTuyenDung { get; set; }
+        public int soLuotDanhGiaNhaTuyenDung { get; set; }
+        public string? diaChiNhaTuyenDung { get; set; }
+        public string? linhVucNhaTuyenDung { get; set; }
+
+        // Trạng thái ứng tuyển của sinh viên đang đăng nhập (nếu có)
+        public string? trangThaiUngTuyenCuaToi { get; set; }
+        public bool daUngTuyen { get; set; }
+        public int? maUngTuyenCuaToi { get; set; }
     }
 }

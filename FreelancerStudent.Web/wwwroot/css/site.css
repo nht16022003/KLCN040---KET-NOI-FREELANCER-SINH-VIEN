@@ -18,20 +18,7 @@ html {
 }
 
 body {
-  margin-bottom: 0;
-}
-
-.bg-success {
-  color: #FFFFFF !important;
-}
-
-a,
-a:hover,
-a:focus,
-a:active,
-a:visited,
-a.text-decoration-underline {
-  text-decoration: none !important;
+  margin-bottom: 60px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -109,39 +96,22 @@ body *,
 }
 
 /* ============================================================ */
+/* LOẠI BỎ ICON GIAO DIỆN & TRANG TRÍ                           */
+/* Giữ nguyên nút đóng modal (.btn-close) và hình ảnh avatar/logo */
+/* ============================================================ */
+i.bi,
+i.fa,
+i.fas,
+i.far,
+i.fab,
+[class^="bi-"],
+[class*=" bi-"] {
+  display: none !important;
+}
+
+/* ============================================================ */
 /* BỘ QUY CHUẨN THIẾT KẾ ĐỒNG BỘ CHO DỰ ÁN IMPROVE              */
 /* ============================================================ */
-:root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --text-xs: 0.875rem;
-  font-family: var(--font-sans);
-  font-size: 16px;
-}
-
-html {
-  font-size: 16px;
-}
-
-body {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-}
-
-small,
-.small,
-[style*="font-size: 0."],
-[style*="font-size: 11px"],
-[style*="font-size: 12px"],
-[style*="font-size: 13px"] {
-  font-size: max(14px, 1em) !important;
-}
-
-@media (max-width: 767.98px) {
-  .row {
-    --bs-gutter-x: 1rem;
-  }
-}
-
 :root {
   --primary-green: #2B7A4B;
   --primary-green-dark: #1E5C37;
@@ -160,12 +130,7 @@ small,
 body {
   background-color: var(--body-bg);
   color: var(--text-body);
-}
-
-button,
-.btn,
-[role="button"] {
-  min-height: 44px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Đồng bộ các nút .btn-primary mặc định sang màu xanh lá thương hiệu */

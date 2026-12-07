@@ -19,24 +19,16 @@
     .back-link {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        padding: 8px 16px;
+        gap: 8px;
         margin-bottom: 22px;
-        border: 1px solid #C8E6C9;
-        border-radius: 8px;
-        background: #EAF5EE;
-        color: #1B5E36;
+        color: #34423b;
         font-size: 16px;
         font-weight: 600;
         text-decoration: none;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .back-link:hover {
-        border-color: #A5D6A7;
-        background: #DFF0E4;
-        color: #144327;
+        color: #16864b;
     }
 
     /* Banner Đồ Họa CSS Gradient Project IMPROVE (Thay thế ảnh tĩnh vỡ 404) */
@@ -293,7 +285,7 @@
 
     .col-job-preview .status-open {
         background-color: rgba(74, 222, 128, 0.22);
-        color: #FFFFFF;
+        color: #A7F3D0;
         border: 1px solid rgba(167, 243, 208, 0.4);
     }
 
@@ -609,8 +601,8 @@
     <div class="create-job-container">
 
         <!-- Quay lại -->
-        <a href="/FreelancerStudent/Search" class="back-link">
-            Quay lại
+        <a asp-controller="JobPost" asp-action="Index" class="back-link">
+            ← Quay lại
         </a>
 
         <!-- Banner Đồ Họa Thương Hiệu (Khắc phục 100% lỗi vỡ ảnh 404) -->
@@ -903,7 +895,7 @@
                 <!-- NÚT THAO TÁC Ở ĐÁY -->
                 <div class="form-actions">
 
-                    <a href="/FreelancerStudent/Search" class="btn-cancel">
+                    <a asp-controller="JobPost" asp-action="Index" class="btn-cancel">
                         Hủy bỏ
                     </a>
 

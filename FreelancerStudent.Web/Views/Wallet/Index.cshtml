@@ -1,6 +1,6 @@
 @model FreelancerStudent.Web.ViewModels.WalletViewModel
 @{
-    ViewData["Title"] = "Ví và thanh toán";
+    ViewData["Title"] = "Ví tài khoản & Thanh toán mô phỏng";
     var chuVi = Model?.tenUsers ?? Context.Session.GetString("hovaten") ?? "Người dùng";
     var soDuKhaDung = Model?.soDuKhaDung ?? 0;
     var soDuDongBang = Model?.soDuDongBang ?? 0;
@@ -309,9 +309,10 @@
 <div class="wallet-page">
     <div class="container" style="max-width: 1020px;">
 
-        <!-- ==================== THÔNG TIN MÔI TRƯỜNG ==================== -->
+        <!-- ==================== BANNER MÔ PHỎNG ==================== -->
         <div class="sim-banner">
-            Đây là môi trường thử nghiệm, chưa dùng tiền thật.
+            <strong>Hệ thống thanh toán mô phỏng nội bộ:</strong> Tất cả giao dịch nạp tiền, giữ tiền ký quỹ hợp đồng,
+            giải ngân và rút tiền được quản lý và cập nhật an toàn trực tiếp trong SQL Server.
         </div>
 
         @if (ViewBag.DaXacMinhSinhVien == false)
@@ -372,7 +373,7 @@
             <!-- ==================== ĐIỀU HƯỚNG TABS ==================== -->
             <div class="wallet-tabs">
                 <button class="wallet-tab-btn active" onclick="switchWalletTab('nap-tien')">Nạp tiền vào ví</button>
-                <button class="wallet-tab-btn" onclick="switchWalletTab('rut-tien')">Rút tiền</button>
+                <button class="wallet-tab-btn" onclick="switchWalletTab('rut-tien')">Rút tiền mô phỏng</button>
                 <button class="wallet-tab-btn" onclick="switchWalletTab('lich-su')">Lịch sử giao dịch
                     (@lichSu.Count)</button>
                     <button class="wallet-tab-btn" onclick="switchWalletTab('ds-rut')">Yêu cầu rút tiền
@@ -504,7 +505,7 @@
                             <!-- ========================================================= -->
                             <div id="tab-rut-tien" class="wallet-tab-pane" style="display:none;">
                                 <div class="content-box">
-                                    <h5 class="fw-bold text-dark mb-2">Tạo yêu cầu rút tiền</h5>
+                                    <h5 class="fw-bold text-dark mb-2">Tạo yêu cầu rút tiền mô phỏng</h5>
                                     <p class="text-muted small mb-3">
                                         Số tiền rút sẽ được tạm chuyển sang <strong>Số dư đóng băng</strong> trong thời gian chờ duyệt mô
                                         phỏng.
@@ -538,7 +539,7 @@
                                         <div class="col-md-12">
                                             <label class="form-label small fw-semibold text-dark">Ảnh mã QR nhận tiền (Tùy chọn):</label>
                                             <input type="file" id="rutFileQr" accept="image/*" class="form-control" />
-                                            <div class="small text-muted mt-1">Đính kèm mã QR tài khoản ngân hàng nhận tiền để Quản trị viên đối chiếu thông tin rút tiền.</div>
+                                            <div class="small text-muted mt-1">Đính kèm ảnh mã QR ngân hàng cá nhân giúp Quản trị viên quét và giải ngân nhanh chóng.</div>
                                         </div>
                                     </div>
 
@@ -557,7 +558,7 @@
                             <div id="tab-lich-su" class="wallet-tab-pane" style="display:none;">
                                 <div class="content-box p-0 overflow-hidden">
                                     <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
-                                        <h6 class="fw-bold mb-0 text-dark">Lịch sử biến động số dư</h6>
+                                        <h6 class="fw-bold mb-0 text-dark">Lịch sử biến động số dư (SQL Server)</h6>
                                         <span class="small text-muted">Tổng cộng: @lichSu.Count bản ghi</span>
                                     </div>
 
@@ -653,7 +654,7 @@
                             <div id="tab-ds-rut" class="wallet-tab-pane" style="display:none;">
                                 <div class="content-box p-0 overflow-hidden">
                                     <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
-                                        <h6 class="fw-bold mb-0 text-dark">Danh sách yêu cầu rút tiền</h6>
+                                        <h6 class="fw-bold mb-0 text-dark">Danh sách yêu cầu rút tiền mô phỏng</h6>
                                         <span class="small text-muted">Tổng cộng: @danhSachRut.Count yêu cầu</span>
                                     </div>
 
@@ -676,7 +677,7 @@
                                                         <th>Số tài khoản</th>
                                                         <th>Chủ tài khoản</th>
                                                         <th>Trạng thái</th>
-                                                        <th>Thao tác</th>
+                                                        <th>Thao tác mô phỏng</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>

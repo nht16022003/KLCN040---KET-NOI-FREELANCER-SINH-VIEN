@@ -5,8 +5,50 @@ using FreelancerStudent.API.Repositories.Interfaces;
 using FreelancerStudent.API.Services.Interfaces;
 using FreelancerStudent.API.Services;
 using FreelancerStudent.API.Hubs;
+using FreelancerStudent.API.Options;
+
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Cấu hình Data Protection dùng chung key với FreelancerStudent.Web để giải mã Cookie
+var sharedKeysPath = Path.GetFullPath(
+    Path.Combine(
+        builder.Environment.ContentRootPath,
+        "..",
+        "FreelancerStudent.Web",
+        "temp-keys"));
+
+if (!Directory.Exists(sharedKeysPath))
+{
+    Directory.CreateDirectory(sharedKeysPath);
+}
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(sharedKeysPath))
+    .SetApplicationName("FreelancerStudentApp");
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "FreelancerStudent.Cookie";
+
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = 401;
+            return Task.CompletedTask;
+        };
+
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = 403;
+            return Task.CompletedTask;
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 // 1. Đăng ký DbContext kết nối SQL Server
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
@@ -21,6 +63,7 @@ builder.Services.AddScoped<IFreelancerStudentRepository, FreelancerStudentReposi
 builder.Services.AddScoped<IFreelancerStudentService, FreelancerStudentService>();
 builder.Services.AddScoped<IJobPostRepository, JobPostRepository>();
 builder.Services.AddScoped<IJobPostService, JobPostService>();
+builder.Services.AddScoped<IKyNangGoiYService, KyNangGoiYService>();
 builder.Services.AddScoped<IWalletRepository, WalletRepository>();
 builder.Services.AddScoped<IWalletService, WalletService>();
 <<<<<<< HEAD
@@ -28,11 +71,31 @@ builder.Services.AddScoped<IBaiDangTimViecRepository, BaiDangTimViecRepository>(
 builder.Services.AddScoped<IBaiDangTimViecService, BaiDangTimViecService>();
 builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IUngThueRepository, UngThueRepository>();
+builder.Services.AddScoped<IUngThueService, UngThueService>();
 builder.Services.AddScoped<IGiaoDichNapTienRepository, GiaoDichNapTienRepository>();
 builder.Services.AddScoped<IGiaoDichNapTienService, GiaoDichNapTienService>();
-
-
-
+builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+builder.Services.AddScoped<IPortfolioService, PortfolioService>();
+builder.Services.AddScoped<HopDongRepository>();
+builder.Services.AddScoped<IHopDongService, HopDongService>();
+builder.Services.AddScoped<ITaskCongViecRepository, TaskCongViecRepository>();
+builder.Services.AddScoped<ITaskCongViecService, TaskCongViecService>();
+builder.Services.AddScoped<BanGiaoSanPhamRepository>();
+builder.Services.AddScoped<YeuCauChinhSuaRepository>();
+builder.Services.AddScoped<BanGiaoSanPhamService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IThongBaoRepository, ThongBaoRepository>();
+builder.Services.AddScoped<IThongBaoService, ThongBaoService>();
+builder.Services.Configure<NghiepVuOptions>(builder.Configuration.GetSection("NghiepVu"));
+builder.Services.AddScoped<IDanhGiaRepository, DanhGiaRepository>();
+builder.Services.AddScoped<IDanhGiaService, DanhGiaService>();
+builder.Services.AddScoped<IMinhChungService, MinhChungService>();
+builder.Services.AddScoped<IYeuThichService, YeuThichService>();
+builder.Services.AddScoped<DanhGiaPolicy>();
+builder.Services.AddSingleton<NoiDungValidator>();
+builder.Services.AddHostedService<NghiepVuNenHostedService>();
 
 //  ĐĂNG KÝ SIGNALR VÀ CẤU HÌNH CORS CHO WEB GỌI SANG
 builder.Services.AddSignalR();
@@ -52,8 +115,11 @@ builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
 builder.Services.AddScoped<IPortfolioService, PortfolioService>();
 >>>>>>> 461ecfc3a270be4a4d6c239efb1e62de57019d5b
 
-// 2. Đăng ký Controllers
-builder.Services.AddControllers();
+// 2. Đăng ký Controllers kèm Filter kiểm tra niên khóa sinh viên tập trung
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<FreelancerStudent.API.Filters.KiemTraNienKhoaApiFilter>();
+});
 
 // 3. ĐĂNG KÝ SWAGGER
 builder.Services.AddEndpointsApiExplorer();
@@ -75,8 +141,22 @@ if (app.Environment.IsDevelopment())
 // 1. BẬT CORS CHO PHÉP WEB MVC GỌI SANG VÀ KẾT NỐI SIGNALR
 app.UseCors("AllowWebClient");
 
+// 1.5. PHỤC VỤ FILE TĨNH (AVATAR, LOGO) TỪ THƯ MỤC WWWROOT CỦA WEB ĐỂ MOBILE TẢI ĐƯỢC ẢNH
+app.UseStaticFiles(); // Phục vụ file từ wwwroot của API (uploads/minhchung, ...)
+
+var webWwwRoot = Path.Combine(builder.Environment.ContentRootPath, "..", "FreelancerStudent.Web", "wwwroot");
+if (Directory.Exists(webWwwRoot))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(webWwwRoot)),
+        RequestPath = ""
+    });
+}
+
 // app.UseHttpsRedirection(); // Bỏ qua HTTPS redirect trong local dev để tránh lỗi 307 cho kết nối SignalR
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
