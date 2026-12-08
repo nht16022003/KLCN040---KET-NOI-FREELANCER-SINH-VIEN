@@ -7,7 +7,9 @@ namespace FreelancerStudent.Web.Services.Interfaces
         Task<ApiReponse<List<BaoCaoViPhamViewModel>>> LayDanhSachAsync();
         Task<ApiReponse<BaoCaoViPhamChiTietViewModel>> LayChiTietAsync(int maBaoCao);
         Task<ApiReponse<LichSuDiemUyTinViewModel>> LayLichSuDiemUyTinAsync();
-        Task<ApiReponse<bool>> TaoBaoCaoAsync(TaoBaoCaoViPhamViewModel model);
+        Task<ApiReponse<int?>> LayBaoCaoDangXuLyAsync(string maHD);
+        Task<ApiReponse<BaoCaoViPhamViewModel>> TaoBaoCaoAsync(TaoBaoCaoViPhamViewModel model);
+        Task<HttpResponseMessage> TaiMinhChungAsync(int maBaoCao, int maTep, bool download, CancellationToken cancellationToken);
         Task<ApiReponse<bool>> GuiGiaiTrinhAsync(GiaiTrinhViPhamViewModel model);
         Task<ApiReponse<bool>> PhanHoiAsync(PhanHoiViPhamViewModel model);
         Task<ApiReponse<bool>> KetLuanAsync(KetLuanViPhamViewModel model);

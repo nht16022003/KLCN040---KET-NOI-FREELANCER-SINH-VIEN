@@ -14,6 +14,8 @@ namespace FreelancerStudent.Web.ViewModels
         public double gpa { get; set; }
         public double diemDanhGiaTrungBinh { get; set; }
         public int soLuotDanhGia { get; set; }
+        public decimal diemUyTin { get; set; } = 5m;
+        public int soLanViPham { get; set; } = 0;
         public bool trangThaiNhanViec { get; set; }
         public decimal? chiPhiTu { get; set; }
         public List<string> kyNangs { get; set; } = new();

@@ -82,6 +82,8 @@ namespace FreelancerStudent.Web.Models
         public int namThu { get; set; } = 1;
 
         public double GPA { get; set; } = 0;
+        public decimal diemUyTin { get; set; } = 5m;
+        public int soLanViPham { get; set; } = 0;
 
         public string nienKhoa { get; set; } = string.Empty;
 

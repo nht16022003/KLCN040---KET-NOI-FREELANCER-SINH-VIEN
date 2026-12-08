@@ -20,6 +20,7 @@ namespace FreelancerStudent.API.Filters
 
             // 1. Danh sách các Controller / Action được miễn trừ (Công khai, Đăng nhập, Duyệt minh chứng, Nộp minh chứng lại, Admin, Nhà tuyển dụng)
             if (controllerName.Equals("Auth", StringComparison.OrdinalIgnoreCase) ||
+                controllerName.Equals("PasswordRecovery", StringComparison.OrdinalIgnoreCase) ||
                 controllerName.Equals("MinhChung", StringComparison.OrdinalIgnoreCase) ||
                 controllerName.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
                 controllerName.Equals("NhaTuyenDung", StringComparison.OrdinalIgnoreCase) ||

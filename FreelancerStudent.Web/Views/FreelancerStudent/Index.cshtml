@@ -1162,6 +1162,13 @@
                                                 @(item.GPA > 0 ? $"GPA {item.GPA:0.00}/4.0" : "Đang cập nhật")
                                             </span>
                                         </div>
+
+                                        <div>
+                                            <span class="text-muted" style="font-size: 0.72rem;">Điểm uy tín:</span>
+                                            <span class="metric-compact-val @(item.diemUyTin >= 5 ? "text-success" : (item.diemUyTin >= 3 ? "text-warning" : "text-danger")) fw-bold">
+                                                @item.diemUyTin.ToString("0.##")
+                                            </span>
+                                        </div>
                                     </div>
 
                                     <p class="student-bio-text">

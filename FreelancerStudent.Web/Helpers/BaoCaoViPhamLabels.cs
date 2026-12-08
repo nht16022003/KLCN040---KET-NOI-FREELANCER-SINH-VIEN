@@ -1,0 +1,51 @@
+namespace FreelancerStudent.Web.Helpers;
+
+public static class BaoCaoViPhamLabels
+{
+    public static string HienThi(string? giaTri) => giaTri?.Trim().ToUpperInvariant() switch
+    {
+        "CHO_TIEP_NHAN" => "Chờ tiếp nhận",
+        "CHO_ADMIN" => "Chờ quản trị viên xử lý",
+        "DA_GIAI_QUYET" => "Đã giải quyết",
+        "CHUYEN_TRANH_CHAP" => "Chuyển sang xử lý tranh chấp",
+        "CHAP_NHAN_GIAI_TRINH" => "Chấp nhận giải trình, không xác định vi phạm",
+        "XAC_DINH_VI_PHAM" => "Xác định có vi phạm",
+        "YEU_CAU_KHAC_PHUC" => "Yêu cầu khắc phục",
+        "GIA_HAN_HOP_DONG" => "Gia hạn hợp đồng",
+        "KHIEU_NAI_CHAP_NHAN" => "Chấp nhận khiếu nại",
+        "NHE" => "Nhẹ",
+        "TRUNG_BINH" => "Trung bình",
+        "NGHIEM_TRONG" => "Nghiêm trọng",
+        "CHO_XU_LY" => "Chờ xử lý",
+        "CHAP_NHAN" => "Đã chấp nhận",
+        "TU_CHOI" => "Đã từ chối",
+        "BAO_CAO" => "Báo cáo",
+        "GIAI_TRINH" => "Giải trình",
+        "PHAN_HOI_NTD" => "Phản hồi của nhà tuyển dụng",
+        "KHIEU_NAI" => "Khiếu nại",
+        "CHOXACNHAN" => "Chờ xác nhận",
+        "CHOKYKET" => "Chờ ký kết",
+        "CHOKYQUY" => "Chờ ký quỹ",
+        "DAKY" => "Đã ký",
+        "KETTHUC" => "Kết thúc hợp đồng",
+        "CHUATHUCHIEN" => "Chưa thực hiện",
+        "DANGTHUCHIEN" => "Đang thực hiện",
+        "HOANTHANH" => "Hoàn thành",
+        "DAHOANTHANH" => "Đã hoàn thành",
+        "CHOTHANHTOAN" => "Chờ thanh toán",
+        "DATHANHTOAN" => "Đã thanh toán",
+        "DAHUY" => "Đã hủy",
+        "DAHUYHOANTIEN" => "Đã hủy và hoàn tiền",
+        "DANGTRANHCHAP" => "Đang tranh chấp",
+        "TUCHOI" => "Đã từ chối",
+        "CHODANHGIA" => "Chờ đánh giá",
+        "DAT" => "Đạt",
+        "KHONGDAT" => "Không đạt",
+        "CHONGHIEMTHU" => "Chờ nghiệm thu",
+        "DANGCHINHSUA" => "Đang chỉnh sửa",
+        "YEUCAUCHINHSUA" => "Yêu cầu chỉnh sửa",
+        "DANOPLAI" => "Đã nộp lại",
+        "DANGHIEMTHU" => "Đã nghiệm thu",
+        _ => "Chưa xác định"
+    };
+}

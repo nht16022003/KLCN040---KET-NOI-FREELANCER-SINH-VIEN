@@ -77,14 +77,16 @@ namespace FreelancerStudent.API.Repositories
 
 
         //Tuấn
-        public async Task<FreelancerStudents?> layChiTietTheoIdAsync(int id)
+        public async Task<FreelancerStudents?> layChiTietTheoIdAsync(int id, bool theoMaUser = false)
         {
             return await _context.FreelancerStudents
                 .Include(f => f.User)
                 .Include(f => f.ChuyenNganh)
                 .Include(f => f.FreelancerStudent_KyNangs)
                     .ThenInclude(k => k.KyNang)
-                .FirstOrDefaultAsync(f => f.maFreelancerStudents == id || f.maUser == id); // Tìm theo mã Freelancer hoặc mã User
+                .Where(f => f.maUser == id || (!theoMaUser && f.maFreelancerStudents == id))
+                .OrderByDescending(f => !theoMaUser && f.maFreelancerStudents == id)
+                .FirstOrDefaultAsync();
         }
 
                 #region ChuyenNganh Helpers

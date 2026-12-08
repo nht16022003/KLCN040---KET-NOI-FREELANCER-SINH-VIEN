@@ -10,6 +10,10 @@ namespace FreelancerStudent.Web.Services.Interfaces
 
         Task<ApiReponse<UserSessionViewModel>> DangNhapAsync(DangNhapViewModel model);
 
+        Task<ApiReponse<object>> QuenMatKhauAsync(ForgotPasswordViewModel model, CancellationToken cancellationToken);
+
+        Task<ApiReponse<object>> DatLaiMatKhauAsync(ResetPasswordViewModel model, CancellationToken cancellationToken);
+
 
 
         //Tuấn Anh

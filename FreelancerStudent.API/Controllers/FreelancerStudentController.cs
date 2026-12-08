@@ -68,11 +68,11 @@ namespace FreelancerStudent.API.Controllers
 
         //Tuấn
         [HttpGet("ChiTiet/{id}")]
-        public async Task<IActionResult> layChiTietHoSo(int id)
+        public async Task<IActionResult> layChiTietHoSo(int id, [FromQuery] bool theoMaUser = false)
         {
             try
             {
-                var ketqua = await _freelancerStudentService.layChiTietHoSoAsync(id);
+                var ketqua = await _freelancerStudentService.layChiTietHoSoAsync(id, theoMaUser);
                 if (ketqua == null)
                 {
                     return NotFound(new { success = false, message = "Không tìm thấy hồ sơ Freelancer này." });

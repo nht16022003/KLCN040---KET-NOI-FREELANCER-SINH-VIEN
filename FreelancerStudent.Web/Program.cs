@@ -20,7 +20,7 @@ builder.Services.AddControllersWithViews(options =>
 //Cấu hình cho HttpClient gọi sang FreelancerStudent.API
 builder.Services.AddHttpClient("ApiClient", client =>
 {
-    client.BaseAddress = new Uri("http://localhost:5152/"); //Cổng port mà API đang chạy
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5152/");
 });
 
 // 2. CẤU HÌNH SESSION (Lưu biến tạm trong bộ nhớ)
@@ -61,6 +61,7 @@ builder.Services.AddScoped<IThongBaoWebService, ThongBaoWebService>();
 builder.Services.AddScoped<IDanhGiaWebService, DanhGiaWebService>();
 builder.Services.AddScoped<IMinhChungWebService, MinhChungWebService>();
 builder.Services.AddScoped<IYeuThichWebService, YeuThichWebService>();
+builder.Services.AddScoped<IBaoCaoViPhamWebService, BaoCaoViPhamWebService>();
 
 var app = builder.Build();
 
@@ -73,7 +74,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/uploads/baocao-vi-pham"),
+    branch => branch.UseStaticFiles());
 app.UseRouting();
 
 app.UseSession();

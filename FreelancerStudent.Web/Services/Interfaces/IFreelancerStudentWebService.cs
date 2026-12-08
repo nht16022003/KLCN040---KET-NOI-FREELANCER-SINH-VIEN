@@ -8,7 +8,7 @@ namespace FreelancerStudent.Web.Services.Interfaces
                 Task<ApiReponse<List<FreelacerStudentViewModel>>> layDanhSachFreelancerStudentAsync();
 
                 //Tuấn
-                Task<ApiReponse<ChiTietHoSoFreelancerViewModel>> layChiTietHoSoAsync(int maFreelancerStudents);
+                Task<ApiReponse<ChiTietHoSoFreelancerViewModel>> layChiTietHoSoAsync(int id, bool theoMaUser = false);
 
                 //Tuấn
                 Task<ApiReponse<bool>> capNhatHoSoAsync(ChiTietHoSoFreelancerViewModel model);

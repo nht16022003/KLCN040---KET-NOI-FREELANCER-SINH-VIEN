@@ -9,6 +9,7 @@ using FreelancerStudent.API.Options;
 
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +58,20 @@ builder.Services.AddDbContext<ApplicationDBContext>(options =>
 // ĐĂNG KÝ DEPENDENCY INJECTION CHO REPOSITORY TẠI ĐÂY:
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.Configure<PasswordRecoveryOptions>(builder.Configuration.GetSection("PasswordRecovery"));
+builder.Services.AddScoped<PasswordRecoveryService>();
+builder.Services.AddSingleton<PasswordRecoveryCodes>();
+builder.Services.AddSingleton<PasswordRecoveryQueue>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<PasswordRecoveryQueue>());
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("PasswordRecovery", policy =>
+    {
+        policy.PermitLimit = 60;
+        policy.Window = TimeSpan.FromMinutes(1);
+    });
+});
 builder.Services.AddScoped<INhaTuyenDungRepository, NhaTuyenDungRepository>();
 builder.Services.AddScoped<INhaTuyenDungService, NhaTuyenDungService>();
 builder.Services.AddScoped<IFreelancerStudentRepository, FreelancerStudentRepository>();
@@ -139,10 +154,12 @@ if (app.Environment.IsDevelopment())
 }
 
 // 1. BẬT CORS CHO PHÉP WEB MVC GỌI SANG VÀ KẾT NỐI SIGNALR
+app.UseRouting();
 app.UseCors("AllowWebClient");
 
 // 1.5. PHỤC VỤ FILE TĨNH (AVATAR, LOGO) TỪ THƯ MỤC WWWROOT CỦA WEB ĐỂ MOBILE TẢI ĐƯỢC ẢNH
-app.UseStaticFiles(); // Phục vụ file từ wwwroot của API (uploads/minhchung, ...)
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/uploads/baocao-vi-pham"),
+    branch => branch.UseStaticFiles());
 
 var webWwwRoot = Path.Combine(builder.Environment.ContentRootPath, "..", "FreelancerStudent.Web", "wwwroot");
 if (Directory.Exists(webWwwRoot))
@@ -156,6 +173,7 @@ if (Directory.Exists(webWwwRoot))
 
 // app.UseHttpsRedirection(); // Bỏ qua HTTPS redirect trong local dev để tránh lỗi 307 cho kết nối SignalR
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

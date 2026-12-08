@@ -14,7 +14,7 @@ namespace FreelancerStudent.API.Services.Interfaces
 
 
                 //Tuấn
-                Task<ChiTietHoSoFreelancer_ReponseDTO?> layChiTietHoSoAsync(int maFreelancerStudents);
+                Task<ChiTietHoSoFreelancer_ReponseDTO?> layChiTietHoSoAsync(int id, bool theoMaUser = false);
 
 
                 //Tuấn

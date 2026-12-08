@@ -64,6 +64,11 @@ namespace FreelancerStudent.API.Models
 
         public int soLuotDanhGia { get; set; }
 
+        [Column(TypeName = "decimal(8,2)")]
+        public decimal diemUyTin { get; set; } = 5m;
+
+        public int soLanViPham { get; set; } = 0;
+
         [ForeignKey("maUser")]
         public virtual Users? User { get; set; }
 

@@ -102,6 +102,11 @@
                                 </td>
                                 <td class="small text-muted">
                                     @(u.ThongTinPhu ?? "-")
+                                    @if (u.RoleName == "FreelancerStudent" && u.DiemUyTin is decimal diemUyTin)
+                                    {
+                                        <div class="fw-semibold text-success">Điểm uy tín @diemUyTin.ToString("0.##")</div>
+                                        <div>Số lần vi phạm: @u.SoLanViPham</div>
+                                    }
                                 </td>
                                 <td class="small fw-bold text-dark">
                                     @u.SoDuVi.ToString("N0") đ

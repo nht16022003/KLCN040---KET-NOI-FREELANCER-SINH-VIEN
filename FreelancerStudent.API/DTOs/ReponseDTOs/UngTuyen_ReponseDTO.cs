@@ -1,4 +1,4 @@
-﻿//TUẤN
+//TUẤN
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
 
@@ -89,6 +89,8 @@ namespace FreelancerStudent.API.DTOs.ReponsesDTO
         public double GPA { get; set; } = 0;
         public double diemDanhGiaTrungBinh { get; set; } = 0;
         public int soLuotDanhGia { get; set; } = 0;
+        public decimal diemUyTin { get; set; } = 5m;
+        public int soLanViPham { get; set; } = 0;
 
         public string nienKhoa { get; set; } = string.Empty;
 

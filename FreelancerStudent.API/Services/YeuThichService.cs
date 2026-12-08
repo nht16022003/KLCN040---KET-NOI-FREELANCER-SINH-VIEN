@@ -254,6 +254,8 @@ namespace FreelancerStudent.API.Services
                     gpa = fs.GPA,
                     diemDanhGiaTrungBinh = avgRating,
                     soLuotDanhGia = fsReviews.Count,
+                    diemUyTin = fs.diemUyTin,
+                    soLanViPham = fs.soLanViPham,
                     trangThaiNhanViec = fs.trangthaiNhanViec,
                     chiPhiTu = fs.chiPhiTu,
                     kyNangs = fsSkills,

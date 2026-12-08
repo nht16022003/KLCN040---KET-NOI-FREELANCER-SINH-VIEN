@@ -19,6 +19,7 @@ namespace FreelancerStudent.Web.Controllers
         private readonly IDanhGiaWebService _danhGiaWebService;
         private readonly IMinhChungWebService _minhChungWebService;
         private readonly IBanGiaoSanPhamWebService _banGiaoWebService;
+        private readonly IBaoCaoViPhamWebService _baoCaoService;
 
         public HopDongController(
             IHopDongWebService hopDongService,
@@ -29,7 +30,8 @@ namespace FreelancerStudent.Web.Controllers
             ITaskCongViecWebService taskWebService,
             IDanhGiaWebService danhGiaWebService,
             IMinhChungWebService minhChungWebService,
-            IBanGiaoSanPhamWebService banGiaoWebService)
+            IBanGiaoSanPhamWebService banGiaoWebService,
+            IBaoCaoViPhamWebService baoCaoService)
         {
             _hopDongService = hopDongService;
             _ntdService = ntdService;
@@ -40,6 +42,7 @@ namespace FreelancerStudent.Web.Controllers
             _danhGiaWebService = danhGiaWebService;
             _minhChungWebService = minhChungWebService;
             _banGiaoWebService = banGiaoWebService;
+            _baoCaoService = baoCaoService;
         }
 
         [HttpGet]
@@ -514,6 +517,10 @@ namespace FreelancerStudent.Web.Controllers
                 }
             }
             catch { }
+
+            var baoCao = await _baoCaoService.LayBaoCaoDangXuLyAsync(hopDong.maHD);
+            hopDong.DaKiemTraBaoCao = baoCao.success;
+            hopDong.MaBaoCaoDangXuLy = baoCao.data;
 
             return View(hopDong);
         }

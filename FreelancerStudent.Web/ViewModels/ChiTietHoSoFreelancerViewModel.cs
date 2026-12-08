@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
 namespace FreelancerStudent.Web.ViewModels
 {
     public class ChiTietHoSoFreelancerViewModel
@@ -15,6 +17,8 @@ namespace FreelancerStudent.Web.ViewModels
         public string DiaDiemFreelancerStudent { get; set; } = string.Empty;
         public int NamThu { get; set; }
         public double GPA { get; set; }
+        [BindNever] public decimal? DiemUyTin { get; set; }
+        [BindNever] public int SoLanViPham { get; set; }
         public string NienKhoa { get; set; } = string.Empty;
 
         public string? Gioithieu { get; set; }

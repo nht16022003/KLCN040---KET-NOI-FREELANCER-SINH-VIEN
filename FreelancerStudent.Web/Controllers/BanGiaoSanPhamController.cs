@@ -111,6 +111,12 @@ namespace FreelancerStudent.Web.Controllers
                 return RedirectToAction("Index", new { maHD = model.MaHD });
             }
 
+            if (hopDong.trangThai == "KetThuc")
+            {
+                TempData["ErrorMessage"] = "Hợp đồng đã kết thúc và không thể bàn giao sản phẩm.";
+                return RedirectToAction("Index", new { maHD = model.MaHD });
+            }
+
             if (!hopDong.TatCaMocDaDat)
             {
                 TempData["ErrorMessage"] = "Chưa đủ điều kiện bàn giao: Toàn bộ các mốc tiến độ của dự án phải được Nhà tuyển dụng đánh giá Đạt được!";

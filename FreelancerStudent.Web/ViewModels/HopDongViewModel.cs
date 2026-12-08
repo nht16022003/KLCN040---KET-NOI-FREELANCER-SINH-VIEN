@@ -57,6 +57,8 @@ namespace FreelancerStudent.Web.ViewModels
         public bool LaFreelancerCuaHopDong { get; set; } = false;
         public bool CoQuyenKyQuy { get; set; } = false;
         public bool LaNhaTuyenDungCuaHopDong { get; set; } = false;
+        public int? MaBaoCaoDangXuLy { get; set; }
+        public bool DaKiemTraBaoCao { get; set; }
         public bool TatCaMocDaDat => giaiDoans != null && giaiDoans.Count > 0 && giaiDoans.All(g => g.trangThai == "Dat" || g.trangThai == "DaNghiemThu");
         public bool CoSanPhamBanGiaoChoNghiemThu { get; set; } = false;
         public int? MaBanGiaoMoiNhat { get; set; }

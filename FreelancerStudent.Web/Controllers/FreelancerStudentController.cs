@@ -832,7 +832,7 @@ namespace FreelancerStudent.Web.Controllers
             var tenUser = HttpContext.Session.GetString("hovaten") ?? string.Empty;
 
             //  Gọi API lấy hồ sơ theo mã User
-            var res = await _freelancerStudentWebService.layChiTietHoSoAsync(maUser.Value);
+            var res = await _freelancerStudentWebService.layChiTietHoSoAsync(maUser.Value, theoMaUser: true);
 
             //  Nếu đã có dữ liệu thì lấy, nếu chưa có (lần đầu tạo hồ sơ) thì tạo mới Model mặc định
             var model = res?.data ?? new ChiTietHoSoFreelancerViewModel

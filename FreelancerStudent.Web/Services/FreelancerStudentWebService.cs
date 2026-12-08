@@ -182,11 +182,11 @@ namespace FreelancerStudent.Web.Services
 
 
         //Tuấn
-        public async Task<ApiReponse<ChiTietHoSoFreelancerViewModel>> layChiTietHoSoAsync(int maFreelancerStudents)
+        public async Task<ApiReponse<ChiTietHoSoFreelancerViewModel>> layChiTietHoSoAsync(int id, bool theoMaUser = false)
         {
             try
             {
-                var response = await _guiRequest.GetAsync($"api/FreelancerStudent/ChiTiet/{maFreelancerStudents}");
+                var response = await _guiRequest.GetAsync($"api/FreelancerStudent/ChiTiet/{id}?theoMaUser={theoMaUser}");
                 var json = await response.Content.ReadAsByteArrayAsync();
 
                 return JsonSerializer.Deserialize<ApiReponse<ChiTietHoSoFreelancerViewModel>>(json, _jsonOptions)

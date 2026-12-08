@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using FreelancerStudent.Web.Services.Interfaces;
@@ -28,6 +30,36 @@ namespace FreelancerStudent.Web.Services
             };
 
 
+        }
+
+        public Task<ApiReponse<object>> QuenMatKhauAsync(ForgotPasswordViewModel model, CancellationToken cancellationToken) =>
+            GuiKhoiPhucAsync("api/Auth/QuenMatKhau", model, cancellationToken);
+
+        public Task<ApiReponse<object>> DatLaiMatKhauAsync(ResetPasswordViewModel model, CancellationToken cancellationToken) =>
+            GuiKhoiPhucAsync("api/Auth/DatLaiMatKhau", model, cancellationToken);
+
+        private async Task<ApiReponse<object>> GuiKhoiPhucAsync<T>(string route, T model, CancellationToken cancellationToken)
+        {
+            try
+            {
+                using var response = await _guiRequest.PostAsJsonAsync(route, model, cancellationToken);
+                if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                    return new() { message = "Có quá nhiều yêu cầu. Vui lòng thử lại sau." };
+
+                var result = await response.Content.ReadFromJsonAsync<ApiReponse<object>>(_jsonOptions, cancellationToken);
+                if (!string.IsNullOrWhiteSpace(result?.message))
+                {
+                    result.success &= response.IsSuccessStatusCode;
+                    return result;
+                }
+            }
+            catch (Exception error) when (error is HttpRequestException or JsonException ||
+                error is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+            {
+                // Trả lỗi chung cho trình duyệt, không hiển thị nội dung yêu cầu.
+            }
+
+            return new() { message = "Hiện chưa thể xử lý yêu cầu. Vui lòng thử lại sau." };
         }
 
         //Gọi API đăng ký

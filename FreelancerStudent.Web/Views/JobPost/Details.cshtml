@@ -12,10 +12,10 @@
     </div>
 
     <div class="row g-2 mb-3">
-        <!-- Thù lao đề xuất -->
         <div class="col-md-6">
-            <label class="form-label small fw-bold">Mức thù lao đề xuất (VNĐ):</label>
-            <input type="number" name="thulaoDeXuat" class="form-control" value="@Model.thulao" />
+            <label for="thulaoCongViec" class="form-label small fw-bold">Mức thù lao cố định (VNĐ)</label>
+            <input id="thulaoCongViec" type="text" class="form-control"
+                   value="@(Model.thulao?.ToString("#,##0.##") ?? "Chưa quy định")" readonly />
         </div>
         <!-- Thời gian cam kết -->
         <div class="col-md-6">
@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <button type="submit" class="btn btn-success fw-bold px-4">
+    <button type="submit" class="btn btn-success fw-bold px-4" disabled="@(Model.thulao == null)">
         Gửi đơn ứng tuyển
     </button>
 </form>

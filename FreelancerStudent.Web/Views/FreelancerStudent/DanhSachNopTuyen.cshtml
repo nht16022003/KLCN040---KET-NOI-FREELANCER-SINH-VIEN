@@ -80,11 +80,66 @@
     }
     else
     {
+        <!-- BỘ LỌC ĐƠN ỨNG TUYỂN -->
+        <div class="card bg-white p-3 mb-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm công việc / NTD</label>
+                    <input type="text" id="filterKeywordNopTuyen" class="form-control form-control-sm"
+                           placeholder="Tên công việc, công ty..." />
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Trạng thái duyệt</label>
+                    <select id="filterStatusNopTuyen" class="form-select form-select-sm">
+                        <option value="">Tất cả</option>
+                        <option value="ChoDuyet">Chờ NTD duyệt</option>
+                        <option value="ChapNhan">Đã được chấp nhận</option>
+                        <option value="TuChoi">Bị từ chối</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Thù lao đề xuất</label>
+                    <select id="filterSalaryNopTuyen" class="form-select form-select-sm">
+                        <option value="">Mọi mức</option>
+                        <option value="duoi-1tr">Dưới 1 triệu</option>
+                        <option value="1tr-3tr">1 - 3 triệu</option>
+                        <option value="3tr-10tr">3 - 10 triệu</option>
+                        <option value="tren-10tr">Trên 10 triệu</option>
+                    </select>
+                </div>
+                <div class="col-8 col-md-2">
+                    <label class="form-label small fw-semibold text-muted mb-1">Sắp xếp</label>
+                    <select id="filterSortNopTuyen" class="form-select form-select-sm">
+                        <option value="moi-nhat">Mới gửi nhất</option>
+                        <option value="cu-nhat">Cũ nhất</option>
+                        <option value="luong-cao">Đề xuất cao → thấp</option>
+                        <option value="luong-thap">Đề xuất thấp → cao</option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-2 d-flex justify-content-end">
+                    <button type="button" id="btnResetNopTuyen" class="btn btn-sm btn-outline-secondary w-100">
+                        Xóa lọc
+                    </button>
+                </div>
+            </div>
+            <div class="mt-2 small text-muted">
+                Hiển thị <strong id="countNopTuyen">@Model.Count</strong> / @Model.Count đơn ứng tuyển
+            </div>
+        </div>
+
+        <div id="emptyFilterNopTuyen" class="card text-center py-4 bg-white mb-3 d-none">
+            <div class="text-muted small">Không có đơn ứng tuyển nào khớp với bộ lọc hiện tại.</div>
+        </div>
+
         <!-- NẾU ĐÃ CÓ ĐƠN -> LẶP HIỂN THỊ TỪNG DÒNG -->
-        <div class="d-flex flex-column gap-3">
+        <div class="d-flex flex-column gap-3" id="listNopTuyen">
             @foreach (var item in Model)
             {
-                <div class="card bg-white p-3 p-md-4">
+                <div class="card bg-white p-3 p-md-4 nop-tuyen-item"
+                     data-search="@($"{item.tieude} {item.tenCongTy}".ToLowerInvariant())"
+                     data-status="@item.trangThaiUngTuyen"
+                     data-salary="@((item.thulaoDeXuat ?? item.thulao ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                     data-date="@item.ngayUngTuyen.Ticks">
                     <div class="row align-items-center g-3">
                         
                         <!-- Cột 1: Thông tin Bài đăng & Nhà tuyển dụng (Chiếm 6/12 - Rộng rãi, không bị ép chữ) -->
@@ -162,3 +217,73 @@
         </div>
     }
 </div>
+
+<script>
+    (function () {
+        const kwInput = document.getElementById('filterKeywordNopTuyen');
+        const statusSelect = document.getElementById('filterStatusNopTuyen');
+        const salarySelect = document.getElementById('filterSalaryNopTuyen');
+        const sortSelect = document.getElementById('filterSortNopTuyen');
+        const btnReset = document.getElementById('btnResetNopTuyen');
+        const listContainer = document.getElementById('listNopTuyen');
+        const countEl = document.getElementById('countNopTuyen');
+        const emptyEl = document.getElementById('emptyFilterNopTuyen');
+        if (!listContainer) return;
+
+        function applyFilterNopTuyen() {
+            const kw = (kwInput?.value || '').trim().toLowerCase();
+            const status = statusSelect?.value || '';
+            const salary = salarySelect?.value || '';
+            const sort = sortSelect?.value || 'moi-nhat';
+
+            const items = Array.from(listContainer.querySelectorAll('.nop-tuyen-item'));
+            items.sort((a, b) => {
+                const dateA = Number(a.dataset.date || 0);
+                const dateB = Number(b.dataset.date || 0);
+                const salA = Number(a.dataset.salary || 0);
+                const salB = Number(b.dataset.salary || 0);
+                if (sort === 'cu-nhat') return dateA - dateB;
+                if (sort === 'luong-cao') return salB - salA;
+                if (sort === 'luong-thap') return salA - salB;
+                return dateB - dateA;
+            });
+
+            let visibleCount = 0;
+            items.forEach(item => {
+                listContainer.appendChild(item);
+                const searchText = item.dataset.search || '';
+                const itemStatus = item.dataset.status || '';
+                const itemSalary = Number(item.dataset.salary || 0);
+
+                let matchSalary = true;
+                if (salary === 'duoi-1tr') matchSalary = itemSalary < 1000000;
+                else if (salary === '1tr-3tr') matchSalary = itemSalary >= 1000000 && itemSalary <= 3000000;
+                else if (salary === '3tr-10tr') matchSalary = itemSalary > 3000000 && itemSalary <= 10000000;
+                else if (salary === 'tren-10tr') matchSalary = itemSalary > 10000000;
+
+                const matchKw = !kw || searchText.includes(kw);
+                const matchStatus = !status || itemStatus === status;
+                const visible = matchKw && matchStatus && matchSalary;
+
+                item.classList.toggle('d-none', !visible);
+                if (visible) visibleCount++;
+            });
+
+            if (countEl) countEl.textContent = visibleCount;
+            if (emptyEl) emptyEl.classList.toggle('d-none', visibleCount > 0);
+        }
+
+        [kwInput, statusSelect, salarySelect, sortSelect].forEach(el => {
+            if (!el) return;
+            el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', applyFilterNopTuyen);
+        });
+
+        btnReset?.addEventListener('click', () => {
+            if (kwInput) kwInput.value = '';
+            if (statusSelect) statusSelect.value = '';
+            if (salarySelect) salarySelect.value = '';
+            if (sortSelect) sortSelect.value = 'moi-nhat';
+            applyFilterNopTuyen();
+        });
+    })();
+</script>

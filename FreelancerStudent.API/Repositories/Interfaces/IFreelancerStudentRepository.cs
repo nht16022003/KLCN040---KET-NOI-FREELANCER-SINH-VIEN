@@ -20,7 +20,7 @@ namespace FreelancerStudent.API.Repositories.Interfaces
         Task<FreelancerStudents> themFreelancerStudent_DuaVaoMaRoleCuaUsers(Users user, int maRole);
 
         //Tuấn
-        Task<FreelancerStudents?> layChiTietTheoIdAsync(int maFreelancerStudents);
+        Task<FreelancerStudents?> layChiTietTheoIdAsync(int id, bool theoMaUser = false);
 
         //Tuấn
         Task<bool> capNhatHoSoAsync(ChiTietHoSoFreelancer_ReponseDTO dto);

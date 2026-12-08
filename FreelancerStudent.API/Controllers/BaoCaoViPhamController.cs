@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using System.Data;
+using Microsoft.AspNetCore.StaticFiles;
 using System.Security.Claims;
 using FreelancerStudent.API.Data;
+using FreelancerStudent.API.Helper;
 using FreelancerStudent.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +17,9 @@ namespace FreelancerStudent.API.Controllers
     public class BaoCaoViPhamController : ControllerBase
     {
         private const decimal DiemUyTinBanDau = 5m;
+        private const long MaxEvidenceRequestSize = 105L * 1024 * 1024;
+        private const string EvidenceUrlPrefix = "/uploads/baocao-vi-pham/";
+        private static readonly FileExtensionContentTypeProvider EvidenceContentTypes = new();
         private static readonly HashSet<string> KetLuans = new(StringComparer.OrdinalIgnoreCase)
         {
             "CHAP_NHAN_GIAI_TRINH", "XAC_DINH_VI_PHAM", "YEU_CAU_KHAC_PHUC", "GIA_HAN_HOP_DONG", "CHUYEN_TRANH_CHAP"
@@ -108,7 +114,7 @@ namespace FreelancerStudent.API.Controllers
                 data = new
                 {
                     BaoCao = MapCase(report),
-                    KhieuNai = appeal,
+                    KhieuNai = appeal == null ? null : MapAppeal(appeal),
                     HopDong = new
                     {
                         contract.maHD,
@@ -130,7 +136,55 @@ namespace FreelancerStudent.API.Controllers
             });
         }
 
+        [HttpGet("hop-dong/{maHD}/dang-xu-ly")]
+        public async Task<IActionResult> BaoCaoDangXuLy(string maHD)
+        {
+            if (!TryGetUser(out var maUser, out var role)) return Unauthorized();
+            var reports = BaoCaoDangXuLyTheoHopDong(maHD);
+            reports = role switch
+            {
+                "NhaTuyenDung" => reports.Where(x => x.MaNhaTuyenDungUser == maUser),
+                "FreelancerStudent" => reports.Where(x => x.FreelancerStudent!.maUser == maUser),
+                _ => reports
+            };
+            if (role is not ("Admin" or "NhaTuyenDung" or "FreelancerStudent")) return Forbid();
+
+            var id = await reports.Select(x => (int?)x.MaBaoCao).FirstOrDefaultAsync();
+            return Ok(new { success = true, data = id });
+        }
+
+        [HttpGet("{maBaoCao:int}/minh-chung/{maTep:int}")]
+        public async Task<IActionResult> TaiMinhChung(int maBaoCao, int maTep, bool download = false)
+        {
+            if (!TryGetUser(out var maUser, out var role)) return Unauthorized();
+            var report = await LayBaoCaoAsync(maBaoCao);
+            if (report == null) return NotFound();
+            if (!CoQuyenXem(report, maUser, role)) return Forbid();
+
+            var evidence = report.TepMinhChungs.FirstOrDefault(x => x.MaTep == maTep);
+            if (evidence == null || !evidence.DuongDan.StartsWith(EvidenceUrlPrefix, StringComparison.Ordinal))
+                return NotFound();
+
+            var segments = evidence.DuongDan[EvidenceUrlPrefix.Length..].Split('/');
+            if (segments.Length != 2 || segments[0].Length != 6 || !segments[0].All(char.IsAsciiDigit) ||
+                segments[1] != Path.GetFileName(segments[1]) || !FileExtensions.Contains(Path.GetExtension(segments[1])))
+                return NotFound();
+
+            var path = Path.Combine(_environment.ContentRootPath, "App_Data", "baocao-vi-pham", segments[0], segments[1]);
+            if (!System.IO.File.Exists(path))
+                path = Path.Combine(_environment.WebRootPath, "uploads", "baocao-vi-pham", segments[0], segments[1]);
+            if (!System.IO.File.Exists(path)) return NotFound();
+
+            var inline = EvidenceContentTypes.TryGetContentType(path, out var contentType) &&
+                (contentType.StartsWith("image/", StringComparison.Ordinal) || contentType is "application/pdf" or "text/plain");
+            Response.Headers.CacheControl = "private, no-store";
+            Response.Headers.XContentTypeOptions = "nosniff";
+            return PhysicalFile(path, inline ? contentType! : "application/octet-stream",
+                download || !inline ? evidence.TenTep : null);
+        }
+
         [HttpPost("tao")]
+        [RequestSizeLimit(MaxEvidenceRequestSize)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> TaoBaoCao([FromForm] TaoBaoCaoRequest request)
         {
@@ -141,10 +195,13 @@ namespace FreelancerStudent.API.Controllers
                 .Include(x => x.FreelancerStudent).FirstOrDefaultAsync(x => x.maHD == request.MaHD);
             if (contract?.JobPost?.NhaTuyenDung?.maUser != maUser || contract.FreelancerStudent == null)
                 return NotFound(new { success = false, message = "Không tìm thấy hợp đồng thuộc nhà tuyển dụng này." });
-            if (contract.trangThai is "DaHuy" or "DaHuyHoanTien")
-                return BadRequest(new { success = false, message = "Không thể báo cáo hợp đồng đã hủy." });
-            if (await _context.BaoCaoViPhamHopDongs.AnyAsync(x => x.MaHD == request.MaHD && x.TrangThai != "DA_GIAI_QUYET" && x.TrangThai != "CHUYEN_TRANH_CHAP"))
-                return Conflict(new { success = false, message = "Hợp đồng đang có báo cáo vi phạm chưa được xử lý." });
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var trangThaiHopDong = await HopDongLifecycle.KhoaTrangThaiAsync(_context, contract.maHD);
+            if (trangThaiHopDong is null or "DaHuy" or "DaHuyHoanTien" or "TuChoi" or "ChoXacNhan" or HopDongLifecycle.KetThuc)
+                return BadRequest(new { success = false, message = "Trạng thái hợp đồng hiện tại chưa cho phép gửi báo cáo." });
+            var existingId = await BaoCaoDangXuLyTheoHopDong(contract.maHD).Select(x => (int?)x.MaBaoCao).FirstOrDefaultAsync();
+            if (existingId.HasValue)
+                return Conflict(new { success = false, message = "Hợp đồng đang có báo cáo vi phạm chưa được xử lý.", data = new { MaBaoCao = existingId.Value } });
             if (!FilesValid(request.TepMinhChungs)) return BadRequest(new { success = false, message = "Tệp minh chứng không hợp lệ (tối đa 5 tệp, mỗi tệp 20 MB)." });
 
             var report = new BaoCaoViPhamHopDong
@@ -165,10 +222,12 @@ namespace FreelancerStudent.API.Controllers
             var evidenceText = request.TepMinhChungs.Count == 0 ? "Không có tệp đính kèm." : "Minh chứng: " + string.Join(", ", request.TepMinhChungs.Select(x => Path.GetFileName(x.FileName)));
             AddNotification(contract.FreelancerStudent.maUser, "Bạn được báo cáo vi phạm hợp đồng", $"Hợp đồng {contract.maHD}; nội dung: {report.MoTa}; thời gian vi phạm: {report.ThoiGianViPham?.ToString("dd/MM/yyyy HH:mm") ?? "không nêu"}; {evidenceText} Hạn gửi giải trình: {report.HanGiaiTrinh:dd/MM/yyyy HH:mm}.", $"/BaoCaoViPham/ChiTiet/{report.MaBaoCao}");
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return Ok(new { success = true, message = "Đã gửi báo cáo vi phạm. Freelancer có 3 ngày để giải trình.", data = new { report.MaBaoCao, report.TrangThai, report.HanGiaiTrinh } });
         }
 
         [HttpPost("{maBaoCao:int}/giai-trinh")]
+        [RequestSizeLimit(MaxEvidenceRequestSize)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> GuiGiaiTrinh(int maBaoCao, [FromForm] GiaiTrinhRequest request)
         {
@@ -193,6 +252,7 @@ namespace FreelancerStudent.API.Controllers
         }
 
         [HttpPost("{maBaoCao:int}/phan-hoi")]
+        [RequestSizeLimit(MaxEvidenceRequestSize)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> PhanHoiNhaTuyenDung(int maBaoCao, [FromForm] PhanHoiNhaTuyenDungRequest request)
         {
@@ -225,12 +285,23 @@ namespace FreelancerStudent.API.Controllers
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
+                var maHD = await _context.BaoCaoViPhamHopDongs.Where(x => x.MaBaoCao == maBaoCao)
+                    .Select(x => x.MaHD).FirstOrDefaultAsync();
+                if (maHD == null) return NotFound(new { success = false, message = "Không tìm thấy báo cáo." });
+                await HopDongLifecycle.KhoaTrangThaiAsync(_context, maHD);
+
                 var report = await _context.BaoCaoViPhamHopDongs.Include(x => x.FreelancerStudent).ThenInclude(x => x!.User)
                     .Include(x => x.TepMinhChungs).FirstOrDefaultAsync(x => x.MaBaoCao == maBaoCao);
                 if (report == null) return NotFound(new { success = false, message = "Không tìm thấy báo cáo." });
-                if (report.NgayXuLy.HasValue || report.TrangThai == "CHUYEN_TRANH_CHAP") return Conflict(new { success = false, message = "Báo cáo đã được kết luận." });
+                var contract = await _context.HopDongs.FirstOrDefaultAsync(x => x.maHD == maHD);
+                if (contract == null) return NotFound(new { success = false, message = "Không tìm thấy hợp đồng." });
+                if (report.NgayXuLy.HasValue || report.TrangThai is not ("CHO_TIEP_NHAN" or "CHO_ADMIN")) return Conflict(new { success = false, message = "Báo cáo đã được kết luận." });
                 if (request.KetLuan == "GIA_HAN_HOP_DONG" && (!report.FreelancerDongYGiaHan || !report.NhaTuyenDungDongYGiaHan || request.SoNgayGiaHan <= 0))
                     return BadRequest(new { success = false, message = "Chỉ được gia hạn khi cả hai bên đồng ý và có số ngày gia hạn hợp lệ." });
+
+                var ketThucHopDong = request.KetLuan is "XAC_DINH_VI_PHAM" or "CHAP_NHAN_GIAI_TRINH";
+                if (contract.trangThai == HopDongLifecycle.KetThuc)
+                    return Conflict(new { success = false, message = "Hợp đồng đã kết thúc." });
 
                 report.KetLuan = request.KetLuan;
                 report.MucDoViPham = request.MucDoViPham;
@@ -249,10 +320,11 @@ namespace FreelancerStudent.API.Controllers
                         AddScoreHistory(report.FreelancerStudent, report, maAdminUser, "CAP_NHAT_DANH_GIA", "Cập nhật điểm từ các đánh giá đủ điều kiện", report.FreelancerStudent.diemUyTin - scoreBefore, scoreBefore, report.FreelancerStudent.diemUyTin);
                 }
 
-                var contract = await _context.HopDongs.FirstOrDefaultAsync(x => x.maHD == report.MaHD);
-                if (request.KetLuan == "GIA_HAN_HOP_DONG" && contract != null)
+                if (ketThucHopDong)
+                    contract.trangThai = HopDongLifecycle.KetThuc;
+                else if (request.KetLuan == "GIA_HAN_HOP_DONG")
                     contract.ngayKetThuc = (contract.ngayKetThuc ?? DateTime.UtcNow).AddDays(request.SoNgayGiaHan);
-                if (request.KetLuan == "CHUYEN_TRANH_CHAP" && contract != null)
+                else if (request.KetLuan == "CHUYEN_TRANH_CHAP")
                 {
                     contract.trangThai = "DangTranhChap";
                     if (!await _context.TranhChaps.AnyAsync(x => x.maHD == report.MaHD && x.ngayGiaiQuyet == null))
@@ -260,11 +332,15 @@ namespace FreelancerStudent.API.Controllers
                 }
 
                 var resultText = request.GhiChu?.Trim() ?? request.KetLuan;
-                AddNotification(report.FreelancerStudent!.maUser, "Kết quả xử lý báo cáo vi phạm", $"Báo cáo hợp đồng {report.MaHD}: {request.KetLuan}. {resultText} Điểm uy tín hiện tại: {report.FreelancerStudent.diemUyTin:0.##}.", $"/BaoCaoViPham/ChiTiet/{report.MaBaoCao}");
-                AddNotification(report.MaNhaTuyenDungUser, "Kết quả xử lý báo cáo vi phạm", $"Báo cáo hợp đồng {report.MaHD} đã được Admin xử lý: {request.KetLuan}. {resultText}", $"/BaoCaoViPham/ChiTiet/{report.MaBaoCao}");
+                var ketThucText = ketThucHopDong ? " Hợp đồng đã kết thúc." : string.Empty;
+                AddNotification(report.FreelancerStudent!.maUser, "Kết quả xử lý báo cáo vi phạm", $"Báo cáo hợp đồng {report.MaHD}: {request.KetLuan}. {resultText}{ketThucText} Điểm uy tín hiện tại: {report.FreelancerStudent.diemUyTin:0.##}.", $"/BaoCaoViPham/ChiTiet/{report.MaBaoCao}");
+                AddNotification(report.MaNhaTuyenDungUser, "Kết quả xử lý báo cáo vi phạm", $"Báo cáo hợp đồng {report.MaHD} đã được Admin xử lý: {request.KetLuan}. {resultText}{ketThucText}", $"/BaoCaoViPham/ChiTiet/{report.MaBaoCao}");
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
-                return Ok(new { success = true, message = "Đã lưu kết luận và cập nhật điểm uy tín.", data = MapCase(report) });
+                var message = ketThucHopDong
+                    ? "Đã lưu kết luận, cập nhật điểm uy tín và kết thúc hợp đồng."
+                    : "Đã lưu kết luận và cập nhật điểm uy tín.";
+                return Ok(new { success = true, message, data = MapCase(report) });
             }
             catch (Exception ex)
             {
@@ -274,6 +350,7 @@ namespace FreelancerStudent.API.Controllers
         }
 
         [HttpPost("{maBaoCao:int}/khieu-nai")]
+        [RequestSizeLimit(MaxEvidenceRequestSize)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> GuiKhieuNai(int maBaoCao, [FromForm] GuiKhieuNaiRequest request)
         {
@@ -283,7 +360,7 @@ namespace FreelancerStudent.API.Controllers
             var report = await _context.BaoCaoViPhamHopDongs.Include(x => x.FreelancerStudent)
                 .FirstOrDefaultAsync(x => x.MaBaoCao == maBaoCao);
             if (report?.FreelancerStudent?.maUser != maUser) return NotFound(new { success = false, message = "Không tìm thấy báo cáo thuộc tài khoản này." });
-            if (report.KetLuan is not ("XAC_DINH_VI_PHAM" or "YEU_CAU_KHAC_PHUC") || await _context.KhieuNaiViPhams.AnyAsync(x => x.MaBaoCao == maBaoCao))
+            if (report.TrangThai != "DA_GIAI_QUYET" || report.KetLuan is not ("XAC_DINH_VI_PHAM" or "YEU_CAU_KHAC_PHUC") || await _context.KhieuNaiViPhams.AnyAsync(x => x.MaBaoCao == maBaoCao))
                 return BadRequest(new { success = false, message = "Báo cáo chưa đủ điều kiện khiếu nại hoặc đã có khiếu nại." });
 
             var appeal = new KhieuNaiViPham
@@ -295,9 +372,9 @@ namespace FreelancerStudent.API.Controllers
             };
             _context.KhieuNaiViPhams.Add(appeal);
             await SaveEvidenceAsync(report, request.TepMinhChungs, maUser, "KHIEU_NAI");
-            AddNotification(0, "Khiếu nại vi phạm mới", $"Freelancer đã khiếu nại kết quả xử lý báo cáo hợp đồng {report.MaHD}.", $"/Admin/BaoCaoViPham/ChiTiet/{maBaoCao}", true);
+            AddNotification(0, "Khiếu nại vi phạm mới", $"Freelancer đã khiếu nại kết quả xử lý báo cáo hợp đồng {report.MaHD}.", $"/BaoCaoViPham/ChiTiet/{maBaoCao}", true);
             await _context.SaveChangesAsync();
-            return Ok(new { success = true, message = "Đã gửi khiếu nại đến Admin.", data = appeal });
+            return Ok(new { success = true, message = "Đã gửi khiếu nại đến Admin.", data = MapAppeal(appeal) });
         }
 
         [HttpGet("khieu-nai")]
@@ -345,14 +422,14 @@ namespace FreelancerStudent.API.Controllers
                 {
                     var report = appeal.BaoCao;
                     var freelancer = appeal.FreelancerStudent!;
-                    var pointDeduction = report.SoDiemTru ?? 0m;
-                    if (pointDeduction > 0)
+                    if (report.SoLanViPham.HasValue)
                     {
                         var before = freelancer.diemUyTin;
+                        var pointDeduction = report.SoDiemTru ?? 0m;
                         freelancer.soLanViPham = Math.Max(0, freelancer.soLanViPham - 1);
-                        AddScoreHistory(freelancer, report, maAdminUser, "HOAN_DIEM_KHIEU_NAI", "Khiếu nại được chấp nhận: " + request.KetQua.Trim(), -pointDeduction, before, before + pointDeduction);
-                        await _context.SaveChangesAsync();
-                        await CapNhatDiemUyTinAsync(freelancer);
+                        await CapNhatDiemUyTinAsync(freelancer, pointDeduction);
+                        AddScoreHistory(freelancer, report, maAdminUser, "HOAN_DIEM_KHIEU_NAI",
+                            "Khiếu nại được chấp nhận: " + request.KetQua.Trim(), -pointDeduction, before, freelancer.diemUyTin);
                     }
                     report.KetLuan = "KHIEU_NAI_CHAP_NHAN";
                     if (freelancer.User?.status == "BiKhoa" && freelancer.soLanViPham < 3)
@@ -366,7 +443,7 @@ namespace FreelancerStudent.API.Controllers
                 }
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
-                return Ok(new { success = true, message = "Đã lưu kết quả khiếu nại.", data = appeal });
+                return Ok(new { success = true, message = "Đã lưu kết quả khiếu nại.", data = MapAppeal(appeal) });
             }
             catch (Exception ex)
             {
@@ -398,7 +475,7 @@ namespace FreelancerStudent.API.Controllers
             AddScoreHistory(freelancer, report, maAdminUser, "TRU_VI_PHAM", $"Vi phạm lần {strike}: {report.LoaiViPham}", deduction, scoreBefore, freelancer.diemUyTin);
         }
 
-        private async Task CapNhatDiemUyTinAsync(FreelancerStudents freelancer)
+        private async Task CapNhatDiemUyTinAsync(FreelancerStudents freelancer, decimal diemHoan = 0m)
         {
             var averageRating = await _context.DanhGia_NhanXets.AsNoTracking()
                 .Where(x => x.maNguoiDuocDanhGia == freelancer.maUser && x.soSao >= 4)
@@ -408,7 +485,7 @@ namespace FreelancerStudent.API.Controllers
                 .SumAsync(x => (decimal?)x.SoDiemThayDoi) ?? 0m;
             freelancer.diemUyTin = freelancer.soLanViPham >= 3
                 ? 0m
-                : Math.Max(0m, DiemUyTinBanDau + averageRating - totalPenalty);
+                : Math.Max(0m, DiemUyTinBanDau + averageRating - totalPenalty + diemHoan);
         }
 
         private void AddScoreHistory(FreelancerStudents freelancer, BaoCaoViPhamHopDong? report, int actor, string kind, string reason, decimal change, decimal before, decimal after)
@@ -432,30 +509,28 @@ namespace FreelancerStudent.API.Controllers
             foreach (var file in files)
             {
                 var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-                var relativeFolder = Path.Combine("uploads", "baocao-vi-pham", DateTime.UtcNow.ToString("yyyyMM"));
-                var apiFolder = Path.Combine(_environment.ContentRootPath, "wwwroot", relativeFolder);
+                var month = DateTime.UtcNow.ToString("yyyyMM");
+                var apiFolder = Path.Combine(_environment.ContentRootPath, "App_Data", "baocao-vi-pham", month);
                 Directory.CreateDirectory(apiFolder);
                 var safeName = $"{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid():N}{extension}";
                 var apiPath = Path.Combine(apiFolder, safeName);
                 await using (var stream = System.IO.File.Create(apiPath)) await file.CopyToAsync(stream);
-                try
-                {
-                    var webFolder = Path.GetFullPath(Path.Combine(_environment.ContentRootPath, "..", "FreelancerStudent.Web", "wwwroot", relativeFolder));
-                    Directory.CreateDirectory(webFolder);
-                    System.IO.File.Copy(apiPath, Path.Combine(webFolder, safeName), true);
-                }
-                catch { }
                 _context.TepMinhChungViPhams.Add(new TepMinhChungViPham
                 {
                     MaBaoCao = report.MaBaoCao,
                     MaNguoiTai = maUser,
                     LoaiTep = type,
                     TenTep = Path.GetFileName(file.FileName)[..Math.Min(Path.GetFileName(file.FileName).Length, 255)],
-                    DuongDan = "/" + Path.Combine(relativeFolder, safeName).Replace('\\', '/'),
+                    DuongDan = $"{EvidenceUrlPrefix}{month}/{safeName}",
                     NgayTai = DateTime.UtcNow
                 });
             }
         }
+
+        private IQueryable<BaoCaoViPhamHopDong> BaoCaoDangXuLyTheoHopDong(string maHD) =>
+            _context.BaoCaoViPhamHopDongs.AsNoTracking()
+                .Where(x => x.MaHD == maHD && x.TrangThai != "DA_GIAI_QUYET" && x.TrangThai != "CHUYEN_TRANH_CHAP")
+                .OrderByDescending(x => x.MaBaoCao);
 
         private bool FilesValid(IList<IFormFile>? files)
         {
@@ -476,6 +551,19 @@ namespace FreelancerStudent.API.Controllers
             return role == "Admin" || (role == "FreelancerStudent" && report.FreelancerStudent?.maUser == maUser) ||
                    (role == "NhaTuyenDung" && report.MaNhaTuyenDungUser == maUser);
         }
+
+        private static object MapAppeal(KhieuNaiViPham appeal) => new
+        {
+            appeal.MaKhieuNai,
+            appeal.MaBaoCao,
+            appeal.MaFreelancerStudent,
+            appeal.NoiDung,
+            appeal.TrangThai,
+            appeal.KetQuaAdmin,
+            appeal.MaAdminUser,
+            appeal.NgayTao,
+            appeal.NgayXuLy
+        };
 
         private static object MapCase(BaoCaoViPhamHopDong report) => new
         {

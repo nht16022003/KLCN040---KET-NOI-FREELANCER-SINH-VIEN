@@ -64,6 +64,8 @@ namespace FreelancerStudent.API.Services
                 kynang = luu.kynang,
                 mucGiaTu = luu.mucGiaTu,
                 thoigiandang = luu.thoigiandang,
+                diemUyTin = sinhVien.diemUyTin,
+                soLanViPham = sinhVien.soLanViPham,
                 trangthai = luu.trangthai
             };
         }
@@ -123,6 +125,8 @@ namespace FreelancerStudent.API.Services
                 tenChuyenNganh = b.FreelamcerStudents?.ChuyenNganh?.tenChuyenNganh,
                 namThu = b.FreelamcerStudents?.namThu ?? 1,
                 GPA = b.FreelamcerStudents?.GPA ?? 0,
+                diemUyTin = b.FreelamcerStudents?.diemUyTin,
+                soLanViPham = b.FreelamcerStudents?.soLanViPham ?? 0,
                 diemDanhGiaTrungBinh = (double)(b.FreelamcerStudents?.diemDanhGiaTrungBinh ?? 0),
                 soLuotDanhGia = b.FreelamcerStudents?.soLuotDanhGia ?? 0,
                 daXacMinhSinhVien = true,

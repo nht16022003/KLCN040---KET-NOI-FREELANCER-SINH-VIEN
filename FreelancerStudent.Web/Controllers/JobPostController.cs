@@ -466,8 +466,6 @@ namespace FreelancerStudent.Web.Controllers
                 thoigiandukienhoanthanh = job.thoigiandukienhoanthanh,
                 soluongtuyen = job.soluongtuyen,
 
-                // Điền sẵn giá gốc của bài Job vào ô đề xuất
-                thulaoDeXuat = job.thulao,
                 thoiGianHoanThanhDeXuat = job.thoigiandukienhoanthanh.ToString("dd/MM/yyyy"),
                 // Thông tin Nhà tuyển dụng
                 maNhaTuyenDung = job.maNhaTuyenDung,
@@ -518,6 +516,8 @@ namespace FreelancerStudent.Web.Controllers
 
 
 
+            var chiTiet = await _jobPostService.layChiTietJobPost(model.maJob);
+            model.thulao = chiTiet.data?.Job?.Thulao;
             ModelState.AddModelError(string.Empty, ketQua.message ?? "Có lỗi xảy ra khi nộp đơn ứng tuyển.");
             return View(model);
         }

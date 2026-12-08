@@ -44,6 +44,8 @@ namespace FreelancerStudent.Web.ViewModels
         public decimal? ChiPhiTu { get; set; }
         public decimal DiemDanhGiaTrungBinh { get; set; }
         public int SoLuotDanhGia { get; set; }
+        public decimal DiemUyTin { get; set; } = 5m;
+        public int SoLanViPham { get; set; } = 0;
         public double TyLeHaiLong { get; set; }
         public int SoDuAnHoanThanh { get; set; }
         public int SoKhachHang { get; set; }

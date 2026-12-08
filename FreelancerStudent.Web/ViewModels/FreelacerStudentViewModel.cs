@@ -45,6 +45,8 @@ namespace FreelancerStudent.Web.ViewModels
 
         public double diemDanhGiaTrungBinh { get; set; }
         public int soLuotDanhGia { get; set; }
+        public decimal diemUyTin { get; set; } = 5m;
+        public int soLanViPham { get; set; } = 0;
         public DateTime ngayTao { get; set; } = DateTime.UtcNow;
         public List<string> danhSachKyNang { get; set; } = new();
     }

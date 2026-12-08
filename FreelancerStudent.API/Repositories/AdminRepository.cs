@@ -131,7 +131,7 @@ namespace FreelancerStudent.API.Repositories
 
             var sinhViens = await _context.FreelancerStudents
                 .Where(s => userIds.Contains(s.maUser))
-                .ToDictionaryAsync(s => s.maUser, s => s.tenTruong);
+                .ToDictionaryAsync(s => s.maUser, s => new { s.tenTruong, s.diemUyTin, s.soLanViPham });
 
             var ntds = await _context.NhaTuyenDungs
                 .Where(n => userIds.Contains(n.maUser))
@@ -150,10 +150,12 @@ namespace FreelancerStudent.API.Repositories
                 RoleName = u.Roles?.tenRole ?? (u.maRole == 1 ? "FreelancerStudent" : u.maRole == 2 ? "NhaTuyenDung" : "Admin"),
                 Avatar = u.avatarUrl,
                 ThongTinPhu = u.maRole == 1 
-                    ? sinhViens.GetValueOrDefault(u.maUser) 
+                    ? sinhViens.GetValueOrDefault(u.maUser)?.tenTruong
                     : u.maRole == 2 
                         ? ntds.GetValueOrDefault(u.maUser) 
                         : "Ban Quản trị",
+                DiemUyTin = sinhViens.GetValueOrDefault(u.maUser)?.diemUyTin,
+                SoLanViPham = sinhViens.GetValueOrDefault(u.maUser)?.soLanViPham,
                 SoDuVi = wallets.GetValueOrDefault(u.maUser, 0)
             }).ToList();
         }

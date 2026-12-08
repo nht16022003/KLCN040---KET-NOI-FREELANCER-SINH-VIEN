@@ -4,6 +4,10 @@
     ViewData["Title"] = "Chi tiết hợp đồng " + Model.maHD;
     Layout = "~/Views/Shared/_Layout.cshtml";
 
+    var daKetThuc = Model.trangThai == "KetThuc";
+    var coTheTaoBaoCao = !daKetThuc && Model.LaNhaTuyenDungCuaHopDong && Model.DaKiemTraBaoCao && Model.MaBaoCaoDangXuLy == null
+        && Model.trangThai is not ("DaHuy" or "DaHuyHoanTien" or "TuChoi" or "ChoXacNhan");
+
     var dsTrangThai = new Dictionary<string, string>
     {
         { "ChoXacNhan", "Chờ Freelancer xác nhận" },
@@ -14,7 +18,8 @@
         { "DaThanhToan", "Đã thanh toán" },
         { "DaHuy", "Đã hủy" },
         { "DaHuyHoanTien", "Đã hủy – đã hoàn tiền" },
-        { "DangTranhChap", "Đang tranh chấp" }
+        { "DangTranhChap", "Đang tranh chấp" },
+        { "KetThuc", "Kết thúc hợp đồng" }
     };
 
     var tenTrangThai = dsTrangThai.TryGetValue(Model.trangThai, out var ten) ? ten : Model.trangThai;
@@ -1397,18 +1402,18 @@
         Model.LaNhaTuyenDungCuaHopDong) &&
         (Model.trangThai == "DangThucHien" ||
         Model.trangThai == "DaHoanThanh" ||
-        Model.trangThai == "DaThanhToan"))
+        Model.trangThai == "DaThanhToan" || daKetThuc))
     {
         <div class="card border-0 shadow-sm rounded-0 mb-4 bg-white" id="sectionBanGiaoSanPham" style="border: 1px solid #E2E8F0 !important;">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                     <div>
                         <h5 class="fw-bold mb-1" style="color: #1B5E36;">
-                            Bàn giao và nghiệm thu sản phẩm
+                            @(daKetThuc ? "Lịch sử bàn giao sản phẩm" : "Bàn giao và nghiệm thu sản phẩm")
                         </h5>
 
                         <p class="text-muted small mb-0">
-                            Quản lý các phiên bản bàn giao, yêu cầu chỉnh sửa và nghiệm thu sản phẩm hoàn chỉnh.
+                            @(daKetThuc ? "Các phiên bản đã bàn giao trước khi hợp đồng kết thúc." : "Quản lý các phiên bản bàn giao, yêu cầu chỉnh sửa và nghiệm thu sản phẩm hoàn chỉnh.")
                         </p>
                     </div>
 
@@ -1526,11 +1531,37 @@
         </div>
     }
 
+    @if (daKetThuc)
+    {
+        <div class="alert alert-secondary rounded-0">
+            <strong>Hợp đồng đã kết thúc sau khi giải quyết báo cáo vi phạm.</strong>
+            Bạn có thể xem lịch sử hợp đồng và sản phẩm đã bàn giao.
+        </div>
+    }
+
     <!-- Nút quay lại & Hành động cuối trang -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <a asp-controller="HopDong" asp-action="Index" class="btn btn-outline-secondary rounded-0">
-            Trở về danh sách hợp đồng
-        </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="HopDong" asp-action="Index" class="btn btn-outline-secondary rounded-0">
+                Trở về danh sách hợp đồng
+            </a>
+            @if (Model.MaBaoCaoDangXuLy is int maBaoCao)
+            {
+                <a asp-controller="BaoCaoViPham" asp-action="ChiTiet" asp-route-id="@maBaoCao" class="btn btn-outline-danger rounded-0">
+                    Theo dõi báo cáo đang xử lý
+                </a>
+            }
+            else if (coTheTaoBaoCao)
+            {
+                <button type="button" class="btn btn-outline-danger rounded-0 px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalBaoCaoViPham">
+                    Báo cáo vi phạm
+                </button>
+            }
+            else if (daKetThuc || !Model.DaKiemTraBaoCao)
+            {
+                <a asp-controller="BaoCaoViPham" asp-action="Index" class="btn btn-outline-secondary rounded-0">Xem danh sách báo cáo</a>
+            }
+        </div>
 
         @if (Model.CoQuyenXacNhan)
         {
@@ -1679,6 +1710,57 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Báo cáo vi phạm hợp đồng (Dành cho Nhà tuyển dụng) -->
+@if (coTheTaoBaoCao)
+{
+    <div class="modal fade" id="modalBaoCaoViPham" tabindex="-1" aria-labelledby="modalBaoCaoViPhamLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-0">
+                <form asp-controller="BaoCaoViPham" asp-action="Tao" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="MaHD" value="@Model.maHD" />
+                    <div class="modal-header bg-danger text-white rounded-0">
+                        <h5 class="modal-title fw-bold" id="modalBaoCaoViPhamLabel">
+                            Báo cáo vi phạm hợp đồng #@Model.maHD
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Loại vi phạm <span class="text-danger">*</span></label>
+                            <select name="LoaiViPham" class="form-select rounded-0" required>
+                                <option value="">-- Chọn loại vi phạm --</option>
+                                <option value="Trễ tiến độ">Trễ tiến độ / Không bàn giao đúng hạn</option>
+                                <option value="Không liên lạc được">Ngừng phản hồi / Không liên lạc được</option>
+                                <option value="Chất lượng không đạt">Sản phẩm không đạt yêu cầu / Sao chép</option>
+                                <option value="Vi phạm điều khoản">Vi phạm điều khoản bảo mật / cam kết hợp đồng</option>
+                                <option value="Khác">Vi phạm khác</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Thời gian xảy ra vi phạm (tùy chọn)</label>
+                            <input type="datetime-local" name="ThoiGianViPham" class="form-control rounded-0" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Mô tả chi tiết vi phạm <span class="text-danger">*</span></label>
+                            <textarea name="MoTa" class="form-control rounded-0" rows="4" required maxlength="2000"
+                                      placeholder="Mô tả rõ sự việc, các mốc hoặc đầu việc bị vi phạm..."></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold small">Tệp minh chứng đính kèm (tối đa 5 tệp, mỗi tệp 20 MB)</label>
+                            <input type="file" name="TepMinhChungs" class="form-control rounded-0" multiple />
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light rounded-0">
+                        <button type="button" class="btn btn-outline-secondary rounded-0" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-danger rounded-0 fw-bold px-4">Gửi báo cáo vi phạm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
 
 @section Scripts {
     <script>

@@ -23,14 +23,27 @@ namespace FreelancerStudent.Web.Services
         public Task<ApiReponse<LichSuDiemUyTinViewModel>> LayLichSuDiemUyTinAsync() => GetAsync<LichSuDiemUyTinViewModel>("api/BaoCaoViPham/lich-su-diem");
         public Task<ApiReponse<List<KhieuNaiViPhamViewModel>>> LayDanhSachKhieuNaiAsync() => GetAsync<List<KhieuNaiViPhamViewModel>>("api/BaoCaoViPham/khieu-nai");
 
-        public Task<ApiReponse<bool>> TaoBaoCaoAsync(TaoBaoCaoViPhamViewModel model) => PostFormAsync("api/BaoCaoViPham/tao", form =>
+        public Task<ApiReponse<int?>> LayBaoCaoDangXuLyAsync(string maHD) =>
+            GetAsync<int?>($"api/BaoCaoViPham/hop-dong/{Uri.EscapeDataString(maHD)}/dang-xu-ly");
+
+        public async Task<HttpResponseMessage> TaiMinhChungAsync(int maBaoCao, int maTep, bool download, CancellationToken cancellationToken)
         {
-            form.Add(new StringContent(model.MaHD), "MaHD");
-            form.Add(new StringContent(model.LoaiViPham), "LoaiViPham");
-            form.Add(new StringContent(model.MoTa), "MoTa");
-            if (model.ThoiGianViPham.HasValue) form.Add(new StringContent(model.ThoiGianViPham.Value.ToString("O")), "ThoiGianViPham");
-            AddFiles(form, model.TepMinhChungs);
-        });
+            using var request = CreateRequest(HttpMethod.Get, $"api/BaoCaoViPham/{maBaoCao}/minh-chung/{maTep}?download={download}");
+            return await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        }
+
+        public async Task<ApiReponse<BaoCaoViPhamViewModel>> TaoBaoCaoAsync(TaoBaoCaoViPhamViewModel model)
+        {
+            using var response = await SendFormAsync("api/BaoCaoViPham/tao", form =>
+        {
+                form.Add(new StringContent(model.MaHD), "MaHD");
+                form.Add(new StringContent(model.LoaiViPham), "LoaiViPham");
+                form.Add(new StringContent(model.MoTa), "MoTa");
+                if (model.ThoiGianViPham.HasValue) form.Add(new StringContent(model.ThoiGianViPham.Value.ToString("O")), "ThoiGianViPham");
+                AddFiles(form, model.TepMinhChungs);
+            });
+            return await ReadResponseAsync<BaoCaoViPhamViewModel>(response);
+        }
 
         public Task<ApiReponse<bool>> GuiGiaiTrinhAsync(GiaiTrinhViPhamViewModel model) => PostFormAsync($"api/BaoCaoViPham/{model.MaBaoCao}/giai-trinh", form =>
         {
@@ -76,12 +89,17 @@ namespace FreelancerStudent.Web.Services
 
         private async Task<ApiReponse<bool>> PostFormAsync(string url, Action<MultipartFormDataContent> addFields)
         {
+            using var response = await SendFormAsync(url, addFields);
+            return await ReadActionResponseAsync(response);
+        }
+
+        private async Task<HttpResponseMessage> SendFormAsync(string url, Action<MultipartFormDataContent> addFields)
+        {
             using var request = CreateRequest(HttpMethod.Post, url);
             using var form = new MultipartFormDataContent();
             addFields(form);
             request.Content = form;
-            using var response = await _client.SendAsync(request);
-            return await ReadActionResponseAsync(response);
+            return await _client.SendAsync(request);
         }
 
         private async Task<ApiReponse<bool>> PostJsonAsync<TBody>(string url, TBody body)
@@ -123,7 +141,13 @@ namespace FreelancerStudent.Web.Services
             try
             {
                 var result = JsonSerializer.Deserialize<ApiReponse<T>>(content, _jsonOptions);
-                return result ?? new ApiReponse<T> { success = false, message = "Không đọc được phản hồi từ API." };
+                if (result == null)
+                    return new ApiReponse<T> { success = false, message = "Không đọc được phản hồi từ API." };
+
+                result.success &= response.IsSuccessStatusCode;
+                if (!result.success && string.IsNullOrWhiteSpace(result.message))
+                    result.message = $"Lỗi API ({(int)response.StatusCode}).";
+                return result;
             }
             catch (JsonException)
             {

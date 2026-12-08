@@ -824,9 +824,7 @@
                             <a href="/HopDong" class="portal-nav-link">
                                 <span>Hợp đồng</span>
                             </a>
-                            <a href="/Wallet" class="portal-nav-link">
-                                <span>Nạp tiền</span>
-                            </a>
+                            
                         </nav>
                     </div>
 
@@ -884,11 +882,12 @@
                                         <hr class="dropdown-divider">
                                     </li>
                                     <li><a class="dropdown-item" href="/Wallet">Ví tài chính & Nạp tiền</a></li>
-                                    <li><a class="dropdown-item" href="/NhaTuyenDung/Profile">Hồ sơ công ty</a></li>
+                                    <li><a class="dropdown-item" href="/NhaTuyenDung/Profile">Hồ sơ nhà tuyển dụng</a></li>
                                     <li><a class="dropdown-item" href="/JobPost/QuanLyTinTuyenDung">Quản lý tin tuyển dụng</a></li>
                                     <li><a class="dropdown-item" href="/NhaTuyenDung/QuanLyYeuCauThue">Yêu cầu thuê ứng viên</a></li>
                                     <li><a class="dropdown-item" href="/NhaTuyenDung/FreelancerYeuThich">Freelancer yêu thích</a></li>
                                     <li><a class="dropdown-item" href="/HopDong">Quản lý hợp đồng</a></li>
+                                    <li><a class="dropdown-item" href="/BaoCaoViPham">Báo cáo vi phạm</a></li>
                                     <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành & Đánh giá</a></li>
                                     <li>
                                         <hr class="dropdown-divider">
@@ -907,15 +906,16 @@
                 <nav class="portal-subnav">
                     <div class="container-fluid px-lg-5">
                         <div class="d-flex align-items-center gap-2 overflow-auto text-nowrap py-1">
-                            <a href="/JobPost/QuanLyTinTuyenDung" class="subnav-link">Quản lý tin tuyển dụng</a>
+                           
                             <a href="/NhaTuyenDung/QuanLyYeuCauThue" class="subnav-link">Yêu cầu thuê ứng viên</a>
                             <a href="/NhaTuyenDung/FreelancerYeuThich" class="subnav-link">Freelancer yêu thích</a>
                             <a href="/NhaTuyenDung/DanhSachUngVien" class="subnav-link">Danh sách ứng viên</a>
                             <a href="/Wallet" class="subnav-link">Ví điện tử</a>
-                            <a href="/JobPost/Create" class="subnav-link text-success fw-bold">Đăng tin mới</a>
-                            <a href="/HopDong" class="subnav-link">Hợp đồng & Ký quỹ</a>
+                           
+                           
+                            <a href="/BaoCaoViPham" class="subnav-link">Báo cáo vi phạm</a>
                             <a href="/DanhGia/CongViecDaHoanThanh" class="subnav-link">Việc đã hoàn thành & Đánh giá</a>
-                            <a href="/NhaTuyenDung/Profile" class="subnav-link">Hồ sơ công ty</a>
+                           
                         </div>
                     </div>
                 </nav>
@@ -941,9 +941,7 @@
 
                                 <!-- Navigation chính -->
                                 <nav class="d-none d-md-flex align-items-center gap-2">
-                                    <a href="/FreelancerStudent/QuanLyTimViec" class="portal-nav-link">
-                                        <span style->Quản lý tìm việc</span>
-                                    </a>
+                                   
                                     <a href="/FreelancerStudent/YeuCauThue" class="portal-nav-link">
                                         <span>Lời mời nhận việc</span>
                                     </a>
@@ -951,7 +949,7 @@
                                         <span>Hợp đồng</span>
                                     </a>
                                     <a href="/Wallet" class="portal-nav-link">
-                                        <span>Ví và thu nhập</span>
+                                        <span>Ví </span>
                                     </a>
                                 </nav>
                             </div>
@@ -1024,6 +1022,7 @@
                                         <li><a class="dropdown-item" href="/FreelancerStudent/YeuCauThue">Lời mời nhận việc</a></li>
                                         <li><a class="dropdown-item" href="/JobPost/ViecDaLuu">Công việc đã lưu</a></li>
                                         <li><a class="dropdown-item" href="/HopDong">Hợp đồng của tôi</a></li>
+                                        <li><a class="dropdown-item" href="/BaoCaoViPham">Điểm uy tín & Vi phạm</a></li>
                                         <li><a class="dropdown-item" href="/DanhGia/CongViecDaHoanThanh">Việc đã hoàn thành & Đánh giá</a></li>
                                         <li>
                                             <hr class="dropdown-divider">
@@ -1051,6 +1050,7 @@
                             <a href="/Account/MinhChung" class="subnav-link text-success fw-bold">Minh chứng sinh viên</a>
                         
                             <a href="/DanhGia/CongViecDaHoanThanh" class="subnav-link">Việc đã hoàn thành & Đánh giá</a>
+                            <a href="/BaoCaoViPham" class="subnav-link">Điểm uy tín & Vi phạm</a>
                             <a href="/FreelancerStudent/HoSo" class="subnav-link">Cài đặt hồ sơ</a>
                         </div>
                     </div>
@@ -1090,6 +1090,9 @@
                                                 <a href="/Admin/QuanLyHopDong" class="portal-nav-link @(adminReqPath.StartsWith("/Admin/QuanLyHopDong", StringComparison.OrdinalIgnoreCase) || adminReqPath.StartsWith("/Admin/ChiTietHopDong", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
                                                     <span>Hợp đồng</span>
                                                 </a>
+                                                <a href="/BaoCaoViPham" class="portal-nav-link @(adminReqPath.StartsWith("/BaoCaoViPham", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
+                                                    <span>Vi phạm & Khiếu nại</span>
+                                                </a>
                                                 <a href="/Admin/CauHinhHeThong" class="portal-nav-link @(adminReqPath.StartsWith("/Admin/CauHinhHeThong", StringComparison.OrdinalIgnoreCase) ? "fw-bold text-success" : "")">
                                                     <span>Cấu hình phí</span>
                                                 </a>
@@ -1117,6 +1120,7 @@
                                                     <li><a class="dropdown-item" href="/Admin">Bảng điều khiển quản trị</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/DuyetMinhChung">Duyệt thẻ sinh viên</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/DanhSachNguoiDung">Quản lý người dùng</a></li>
+                                                    <li><a class="dropdown-item" href="/BaoCaoViPham">Báo cáo vi phạm & Khiếu nại</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/XuLyTaiKhoan">Khóa / Mở tài khoản</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/DuyetNapTien">Duyệt nạp tiền</a></li>
                                                     <li><a class="dropdown-item" href="/Admin/DuyetRutTien">Duyệt rút tiền</a></li>
@@ -1167,14 +1171,14 @@
                                                                                 <!-- Nav Links (Điều hướng tới các khu vực của trang Overview) -->
                                                                                 <nav class="d-none d-lg-flex align-items-center gap-1">
                                                                                     <a href="/#gioi-thieu" class="nav-link-custom">Giới thiệu</a>
-                                                                                    <a href="/#cach-hoat-dong" class="nav-link-custom">Cơ hội & Nhân tài mẫu</a>
+                                                                                    <a href="/#cach-hoat-dong" class="nav-link-custom">Cơ hội & Nhân tài </a>
                                                                                     <a href="/#danh-cho-freelancer" class="nav-link-custom">Dành cho Freelancer</a>
                                                                                     <a href="/#danh-cho-nha-tuyen-dung" class="nav-link-custom">Dành cho Nhà tuyển dụng</a>
                                                                                 </nav>
 
                                                                                 <!-- Right -->
                                                                                 <div class="d-flex align-items-center gap-2 gap-sm-3">
-                                                                                    <span class="badge bg-light text-secondary border px-2 py-1 small d-none d-sm-inline-block">VI</span>
+                                                                                    
 
                                                                                     <a asp-controller="Account" asp-action="DangNhap" class="btn-header-login">
                                                                                         Đăng nhập
@@ -1208,65 +1212,7 @@
                                                                     @RenderBody()
                                                                 </main>
 
-                                                                <!-- FOOTER CHUNG -->
-                                                                <footer class="main-footer">
-                                                                    <div class="container">
-                                                                        <div class="row g-4">
-                                                                            <!-- Col 1: Brand & Slogan -->
-                                                                            <div class="col-12 col-md-4">
-                                                                                <div class="footer-brand">
-                                                                                    Freelancer <span>Students</span>
-                                                                                </div>
-                                                                                <p class="footer-desc">
-                                                                                    Kết nối sinh viên tài năng với cơ hội thực tế
-                                                                                </p>
-                                                                            </div>
-
-                                                                            <!-- Col 2: Features -->
-                                                                            <div class="col-6 col-md-2">
-                                                                                <h5 class="footer-heading">Khám phá</h5>
-                                                                                <ul class="footer-links">
-                                                                                    <li><a href="/JobPost">Tìm việc làm</a></li>
-                                                                                    <li><a href="/FreelancerStudent">Tìm Freelancer</a></li>
-                                                                                    <li><a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a></li>
-                                                                                </ul>
-                                                                            </div>
-
-                                                                            <!-- Col 3: Services -->
-                                                                            <div class="col-6 col-md-2">
-                                                                                <h5 class="footer-heading">Dịch vụ</h5>
-                                                                                <ul class="footer-links">
-                                                                                    <li><a href="/HopDong">Hợp đồng & Ký quỹ</a></li>
-                                                                                    <li><a href="/Wallet">Ví điện tử</a></li>
-                                                                                    <li><a href="/Account/MinhChung">Minh chứng sinh viên</a></li>
-                                                                                </ul>
-                                                                            </div>
-
-                                                                            <!-- Col 4: Newsletter -->
-                                                                            <div class="col-12 col-md-4">
-                                                                                <h5 class="footer-heading">Kết nối với chúng tôi</h5>
-                                                                                <p class="footer-desc">
-                                                                                    Cập nhật những cơ hội việc làm mới nhất dành cho sinh viên.
-                                                                                </p>
-                                                                                <form class="subscribe-form" onsubmit="event.preventDefault();">
-                                                                                    <input type="email" class="subscribe-input" placeholder="Nhập email của bạn" />
-                                                                                    <button type="submit" class="subscribe-btn">
-                                                                                    </button>
-                                                                                </form>
-                                                                            </div>
-                                                                        </div>
-
-                                                                        <!-- Bottom sublinks -->
-                                                                        <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-                                                                            <div>
-                                                                                &copy; 2026 Freelancer Students. All rights reserved.
-                                                                            </div>
-                                                                            <div class="d-flex gap-3">
-                                                                                <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">Chính sách bảo mật</a>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </footer>
+                                                                
 
                                                                 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 

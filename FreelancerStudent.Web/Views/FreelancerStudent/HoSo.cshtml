@@ -31,6 +31,14 @@
                    
                     @if (Model != null && Model.MaFreelancerStudents > 0)
                     {
+                        @if (Model.DiemUyTin is decimal diemUyTin)
+                        {
+                            <div class="small">
+                                <strong>Điểm uy tín @diemUyTin.ToString("0.##")</strong>
+                                <div>Số lần vi phạm: @Model.SoLanViPham</div>
+                                <a asp-controller="BaoCaoViPham" asp-action="Index" asp-fragment="lich-su-diem">Lịch sử điểm uy tín</a>
+                            </div>
+                        }
                         <a href="/FreelancerStudent/Profile/@Model.MaFreelancerStudents"
                            class="btn btn-outline-success rounded-0">
                             Xem hồ sơ công khai

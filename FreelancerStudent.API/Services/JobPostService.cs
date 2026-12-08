@@ -590,6 +590,8 @@ namespace FreelancerStudent.API.Services
                 GPA = u.FreelamcerStudents?.GPA ?? 0,
                 diemDanhGiaTrungBinh = (double)(u.FreelamcerStudents?.diemDanhGiaTrungBinh ?? 0),
                 soLuotDanhGia = u.FreelamcerStudents?.soLuotDanhGia ?? 0,
+                diemUyTin = u.FreelamcerStudents?.diemUyTin ?? 5m,
+                soLanViPham = u.FreelamcerStudents?.soLanViPham ?? 0,
                 namThu = u.FreelamcerStudents?.namThu ?? 1,
                 tenChuyenNganh = u.FreelamcerStudents?.ChuyenNganh?.tenChuyenNganh ?? string.Empty,
                 TrangThaiHopDong =
@@ -753,6 +755,11 @@ namespace FreelancerStudent.API.Services
                     throw new InvalidOperationException("Công việc này đã đóng tuyển dụng, không tiếp nhận thêm hồ sơ.");
                 }
 
+                if (!jobPost.thulao.HasValue)
+                {
+                    throw new InvalidOperationException("Nhà tuyển dụng chưa quy định mức thù lao cho công việc này.");
+                }
+
                 // Kiểm tra xem công việc này đã có ứng viên được chấp nhận hoặc đã tuyển đủ
                 bool daCoUngVienDuyet = await _context.UngTuyens
                     .AnyAsync(u => u.maJob == request.maJob && u.trangThaiUngTuyen == "ChapNhan")
@@ -766,7 +773,7 @@ namespace FreelancerStudent.API.Services
                 // Kiểm tra nếu hợp đồng đã được tạo hoặc công việc đang thực hiện
                 bool daCoHopDong = await _context.HopDongs
                     .AnyAsync(h => h.maJob == request.maJob && 
-                        (h.trangThai == "DaKy" || h.trangThai == "DangThucHien" || h.trangThai == "ChoThanhToan" || h.trangThai == "DaHoanThanh" || h.trangThai == "DaNghiemThu"));
+                        (h.trangThai == "DaKy" || h.trangThai == "DangThucHien" || h.trangThai == "ChoThanhToan" || h.trangThai == "DaHoanThanh" || h.trangThai == "DaNghiemThu" || h.trangThai == "KetThuc"));
 
                 if (daCoHopDong)
                 {
@@ -840,7 +847,7 @@ namespace FreelancerStudent.API.Services
                     donCu.thuGioiThieu =
                         (request.thuGioiThieu ?? string.Empty).Trim();
 
-                    donCu.thulaoDeXuat = request.thulaoDeXuat;
+                    donCu.thulaoDeXuat = jobPost.thulao;
 
                     // Ràng buộc cố định theo thời gian của JobPost, không tin tưởng giá trị client gửi lên
                     donCu.thoiGianHoanThanhDeXuat = thoiGianHoanThanhTuJob;
@@ -863,7 +870,7 @@ namespace FreelancerStudent.API.Services
                     maFreelancerStudent = sinhvien.maFreelancerStudents,
                     thuGioiThieu =
                         (request.thuGioiThieu ?? string.Empty).Trim(),
-                    thulaoDeXuat = request.thulaoDeXuat,
+                    thulaoDeXuat = jobPost.thulao,
                     // Ràng buộc cố định theo thời gian của JobPost, không tin tưởng giá trị client gửi lên
                     thoiGianHoanThanhDeXuat = thoiGianHoanThanhTuJob,
                     fileCV = request.fileCV,

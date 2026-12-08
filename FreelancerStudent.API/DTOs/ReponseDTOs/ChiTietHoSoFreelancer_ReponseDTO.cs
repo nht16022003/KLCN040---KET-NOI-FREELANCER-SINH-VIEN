@@ -16,6 +16,8 @@ namespace FreelancerStudent.API.DTOs.ReponseDTOs
         public string diaDiemFreelancerStudent { get; set; } = string.Empty;
         public int namThu { get; set; }
         public double GPA { get; set; }
+        public decimal diemUyTin { get; set; }
+        public int soLanViPham { get; set; }
         public string nienKhoa { get; set; } = string.Empty;
 
         // Giới thiệu & Thù lao
