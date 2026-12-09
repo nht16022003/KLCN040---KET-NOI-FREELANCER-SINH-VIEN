@@ -25,15 +25,27 @@
     else
     {
         <div class="list-group">
-            @foreach (var item in Model.danhSach)
+            @foreach (var group in Model.danhSach
+                .OrderByDescending(item => item.ngayTao)
+                .GroupBy(item => item.ngayTao.Date))
             {
-                <a asp-controller="ThongBao" asp-action="DiDen" asp-route-maThongBao="@item.maThongBao" asp-route-link="@item.linkDieuHuong" asp-route-trang="@Model.trang"
-                   class="list-group-item list-group-item-action @(item.daDoc ? "" : "list-group-item-primary")">
-                    <div class="d-flex justify-content-between gap-3">
-                        <div><strong>@item.tieuDe</strong><div class="small mt-1">@item.noiDung</div></div>
-                        <time class="small text-muted text-nowrap">@item.ngayTao.ToString("dd/MM/yyyy HH:mm")</time>
-                    </div>
-                </a>
+                var today = DateTime.Today;
+                var header = group.Key == today
+                    ? $"Hôm nay {group.Key.ToString("d/M/yyyy")}"
+                    : group.Key == today.AddDays(-1)
+                        ? $"Hôm qua {group.Key.ToString("d/M/yyyy")}"
+                        : group.Key.ToString("d/M/yyyy");
+                <div class="notification-day-heading">@header</div>
+                @foreach (var item in group)
+                {
+                    <a asp-controller="ThongBao" asp-action="DiDen" asp-route-maThongBao="@item.maThongBao" asp-route-link="@item.linkDieuHuong" asp-route-trang="@Model.trang"
+                       class="list-group-item list-group-item-action @(item.daDoc ? "" : "list-group-item-primary")">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div><strong>@item.tieuDe</strong><div class="small mt-1">@item.noiDung</div></div>
+                            <time class="small text-muted text-nowrap">@item.ngayTao.ToString("HH:mm")</time>
+                        </div>
+                    </a>
+                }
             }
         </div>
     }
